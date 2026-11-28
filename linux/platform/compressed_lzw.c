@@ -84,16 +84,9 @@ static ssize_t transformer_write(transformer_state_t* state, const void* data, s
 	PollLzw(reader);
 	if (size > reader->maximum - completed->decoded_bytes)
 		AbortLzw(reader, EFBIG);
-	if (reader->consumer != NULL) {
-		const int error = reader->consumer(reader->context, data, size, completed->decoded_bytes);
-		if (error != 0)
-			AbortLzw(reader, error > 0 ? error : EIO);
-	}
-	const size_t prefix_space = sizeof(completed->prefix) - completed->prefix_size;
-	const size_t copy = size < prefix_space ? size : prefix_space;
-	memcpy(completed->prefix + completed->prefix_size, data, copy);
-	completed->prefix_size += copy;
-	completed->decoded_bytes += size;
+	const int error = DeliverDecodedBytes(completed, reader->consumer, reader->context, data, size);
+	if (error != 0)
+		AbortLzw(reader, error);
 	return (ssize_t)size;
 }
 

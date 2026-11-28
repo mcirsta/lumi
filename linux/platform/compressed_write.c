@@ -26,6 +26,7 @@ typedef struct {
 	int target;
 	bool verify;
 	size_t buffered;
+	TARGET_WRITEBACK writeback; /* Sequential from offset zero. */
 	uint8_t expected[COMPRESSED_TRANSFER_BYTES], actual[COMPRESSED_TRANSFER_BYTES];
 } COMPRESSED_TRANSFER;
 
@@ -251,32 +252,19 @@ static int CheckCompressedTarget(const IMAGE_FILE_SOURCE* source, int fd, const 
 static int TransferCompressedBlock(COMPRESSED_TRANSFER* transfer, size_t size)
 {
 	RAW_WRITE_RESULT* result = transfer->result;
-	size_t position = 0;
-	const uint64_t offset = transfer->verify ? result->bytes_verified : result->bytes_written;
-	while (position < size) {
-		if (IsRufusJobCancelled())
-			return ECANCELED;
-		ssize_t count;
-		if (transfer->verify)
-			count = pread(transfer->target, transfer->actual + position, size - position, (off_t)(offset + position));
-		else
-			count = pwrite(transfer->target, transfer->expected + position, size - position, (off_t)(offset + position));
-		if (count < 0 && errno == EINTR)
-			continue;
-		if (count <= 0)
-			return count == 0 ? EIO : errno;
-		position += (size_t)count;
-		if (!transfer->verify) {
-			result->bytes_written += (uint64_t)count;
-			_UpdateProgressWithInfo(RAW_WRITE_COPY, 0, result->bytes_written, transfer->plan->target_bytes, 0);
-		}
+	if (!transfer->verify) {
+		const int error = WriteExactlyAt(transfer->target, transfer->expected, size, result->bytes_written,
+			IsRufusJobCancelled, &result->bytes_written);
+		_UpdateProgressWithInfo(RAW_WRITE_COPY, 0, result->bytes_written, transfer->plan->target_bytes, 0);
+		return error != 0 ? error : AdvanceTargetWriteback(transfer->target, &transfer->writeback, result->bytes_written);
 	}
-	if (transfer->verify) {
-		if (memcmp(transfer->expected, transfer->actual, size) != 0)
-			return EBADMSG;
-		result->bytes_verified += size;
-		_UpdateProgressWithInfo(RAW_WRITE_VERIFY, 0, result->bytes_verified, transfer->plan->target_bytes, 0);
-	}
+	const int error = ReadExactlyAt(transfer->target, transfer->actual, size, result->bytes_verified, IsRufusJobCancelled);
+	if (error != 0)
+		return error;
+	if (memcmp(transfer->expected, transfer->actual, size) != 0)
+		return EBADMSG;
+	result->bytes_verified += size;
+	_UpdateProgressWithInfo(RAW_WRITE_VERIFY, 0, result->bytes_verified, transfer->plan->target_bytes, 0);
 	return 0;
 }
 
@@ -350,18 +338,7 @@ static int HashVtsiGap(VTSI_TRANSFER* transfer, uint64_t end)
 
 static int ReadVtsiBlock(int fd, uint8_t* bytes, size_t size, uint64_t offset)
 {
-	size_t position = 0;
-	while (position < size) {
-		if (IsRufusJobCancelled())
-			return ECANCELED;
-		const ssize_t count = pread(fd, bytes + position, size - position, (off_t)(offset + position));
-		if (count < 0 && errno == EINTR)
-			continue;
-		if (count <= 0)
-			return count < 0 ? errno : EIO;
-		position += (size_t)count;
-	}
-	return 0;
+	return ReadExactlyAt(fd, bytes, size, offset, IsRufusJobCancelled);
 }
 
 static int TransferVtsiSegment(void* context, uint64_t disk_offset, uint64_t source_offset,
@@ -394,19 +371,10 @@ static int TransferVtsiSegment(void* context, uint64_t disk_offset, uint64_t sou
 				return EBADMSG;
 			transfer->result->bytes_verified += size;
 		} else {
-			size_t written = 0;
-			while (written < size) {
-				if (IsRufusJobCancelled())
-					return ECANCELED;
-				const ssize_t count = pwrite(transfer->target, transfer->expected + written,
-					size - written, (off_t)(disk_offset + position + written));
-				if (count < 0 && errno == EINTR)
-					continue;
-				if (count <= 0)
-					return count < 0 ? errno : EIO;
-				written += (size_t)count;
-				transfer->result->bytes_written += (uint64_t)count;
-			}
+			const int error = WriteExactlyAt(transfer->target, transfer->expected, size, disk_offset + position,
+				IsRufusJobCancelled, &transfer->result->bytes_written);
+			if (error != 0)
+				return error;
 		}
 		position += size;
 		const int phase = transfer->verify ? RAW_WRITE_VERIFY : RAW_WRITE_COPY;
@@ -491,14 +459,9 @@ static int TransferFfuBlock(void* context, const uint8_t* data, size_t bytes, ui
 			if (error != 0) return error;
 		}
 		transfer->result->phase = RAW_WRITE_COPY;
-		size_t position = 0;
-		while (position < bytes) {
-			if (IsRufusJobCancelled()) return ECANCELED;
-			const ssize_t count = pwrite(transfer->fd, data + position, bytes - position, (off_t)(offset + position));
-			if (count < 0 && errno == EINTR) continue;
-			if (count <= 0) return count < 0 ? errno : EIO;
-			position += (size_t)count; transfer->result->bytes_written += (uint64_t)count;
-		}
+		const int write_error = WriteExactlyAt(transfer->fd, data, bytes, offset, IsRufusJobCancelled,
+			&transfer->result->bytes_written);
+		if (write_error != 0) return write_error;
 	}
 	const uint64_t done = transfer->verify ? transfer->result->bytes_verified : transfer->result->bytes_written;
 	_UpdateProgressWithInfo(transfer->verify ? RAW_WRITE_VERIFY : RAW_WRITE_COPY, 0, done, transfer->capacity, 0);
@@ -582,12 +545,7 @@ static int WriteCompressedImage(const IMAGE_FILE_SOURCE* source, const char* sou
 		result->phase = RAW_WRITE_SYNC;
 	if (result->bytes_written != 0) {
 		_UpdateProgressWithInfo(RAW_WRITE_SYNC, 0, 0, 0, 1);
-		while (fsync(target_fd) != 0) {
-			if (errno != EINTR) {
-				result->sync_error = errno;
-				break;
-			}
-		}
+		result->sync_error = SyncDescriptor(target_fd);
 	}
 	if (error == 0)
 		error = result->sync_error;

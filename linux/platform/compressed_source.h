@@ -24,6 +24,13 @@ typedef struct {
  * failure invalidates the operation, even after data has been delivered. */
 typedef int (*compressed_data_t)(void* context, const uint8_t* bytes, size_t size, uint64_t offset);
 
+/* Shared decoder output step: pass size decoded bytes to consumer (may be NULL),
+ * then record the boot-marker prefix and the decoded count. Returns 0 or a
+ * positive errno; a negative consumer result becomes EIO. Each decoder keeps
+ * its own size limit, CRC and cancellation checks. */
+int DeliverDecodedBytes(COMPRESSED_IMAGE_RESULT* completed, compressed_data_t consumer, void* context,
+	const uint8_t* data, size_t size);
+
 /* Read-only image-source foundation. Implements .gz, .xz, .bz2, .lzma, .Z, .zst, .vtsi, .ffu, .vhd, .vhdx and
  * ZIP stored/deflate/BZIP2/LZMA/XZ entries; unknown ZIP methods and other
  * original associations return ENOTSUP pending their providers. Initial Unix-

@@ -94,6 +94,27 @@ def check_failures(probe, root):
     assert report["error"] == 0 and target.read_bytes() == data + original_target[len(data):], report
 
 
+WRITEBACK_WINDOW = 32 * MIB  # Independent of the production constant.
+
+
+def check_writeback(probe, root):
+    # Two full windows and a tail: the second submission waits for the first
+    # window and drops it; the tail is left to the final sync.
+    source, target = root / "writeback-source.img", root / "writeback-target.img"
+    data = payload(2 * WRITEBACK_WINDOW + 5 * MIB + 37)
+    source.write_bytes(data)
+    target.write_bytes(b"\0" * len(data))
+    report = run(probe, source, target)
+    assert report["error"] == 0 and target.read_bytes() == data, report
+    assert (report["writeback_starts"], report["writeback_waits"], report["writeback_drops"]) == (2, 1, 1), report
+    target.write_bytes(b"\0" * len(data))
+    report = run(probe, source, target, "writeback-fail")
+    assert report["error"] == errno.EIO and report["phase"] == COPY, report
+    assert report["written"] == WRITEBACK_WINDOW and report["syncs"] == 1, report
+    for path in (source, target):
+        path.unlink()
+
+
 def check_preflight(probe, root):
     source, target = root / "source.img", root / "target.img"
     data = payload(4096)
@@ -138,6 +159,7 @@ def main():
         check_success(sys.argv[1], root)
         check_failures(sys.argv[1], root)
         check_preflight(sys.argv[1], root)
+        check_writeback(sys.argv[1], root)
     print(f"{runs} native raw write/flush/verify cases passed; only disposable files used.")
 
 

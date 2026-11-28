@@ -25,14 +25,7 @@ static int CheckZeroTarget(int fd, uint64_t device, uint64_t capacity, const WRI
 
 static int ReadZeroBlock(int fd, uint8_t* bytes, size_t count, uint64_t offset)
 {
-    while (count != 0) {
-        if (IsRufusJobCancelled()) return ECANCELED;
-        const ssize_t read = pread(fd, bytes, count, (off_t)offset);
-        if (read < 0 && errno == EINTR) continue;
-        if (read <= 0) return read < 0 ? errno : EIO;
-        bytes += read; offset += (uint64_t)read; count -= (size_t)read;
-    }
-    return 0;
+    return ReadExactlyAt(fd, bytes, count, offset, IsRufusJobCancelled);
 }
 
 static void ZeroProgress(bool format, int phase, uint64_t done, uint64_t total, int forced)
@@ -62,6 +55,7 @@ static int ZeroTarget(int fd, uint64_t device, uint64_t capacity, uint64_t base,
     if (buffer == NULL || (mode == ZERO_FAST && skipped == NULL)) { free(buffer); free(skipped); return ENOMEM; }
     uint64_t copied = 0;
     unsigned backoff = 0;
+    TARGET_WRITEBACK writeback = {base, base, false};
     result->phase = RAW_WRITE_COPY;
     ZeroProgress(format, RAW_WRITE_COPY, 0, size, 1);
     for (uint64_t region = 0; error == 0 && region < regions; region++) {
@@ -87,23 +81,19 @@ static int ZeroTarget(int fd, uint64_t device, uint64_t capacity, uint64_t base,
         } else if (backoff != 0) backoff--;
         memset(buffer, mode == ZERO_FAST ? 0xff : 0, ZERO_IO_BYTES);
         for (uint64_t offset = start; error == 0 && offset < end;) {
-            if (IsRufusJobCancelled()) { error = ECANCELED; break; }
             const size_t bytes = end - offset < ZERO_IO_BYTES ? (size_t)(end - offset) : ZERO_IO_BYTES;
-            const ssize_t written = pwrite(fd, buffer, bytes, (off_t)(base + offset));
-            if (written < 0 && errno == EINTR) continue;
-            if (written <= 0) { error = written < 0 ? errno : EIO; break; }
-            result->bytes_written += (uint64_t)written; offset += (uint64_t)written; copied = offset;
+            const uint64_t before = result->bytes_written;
+            error = WriteExactlyAt(fd, buffer, bytes, base + offset, IsRufusJobCancelled, &result->bytes_written);
+            offset += result->bytes_written - before; copied = offset;
             ZeroProgress(format, RAW_WRITE_COPY, copied, size, 0);
         }
+        if (error == 0) error = AdvanceTargetWriteback(fd, &writeback, base + copied);
     }
     if (error == 0 || result->bytes_written != 0) {
         ZeroProgress(format, RAW_WRITE_COPY, copied, size, 1);
         result->phase = RAW_WRITE_SYNC;
         ZeroProgress(format, RAW_WRITE_SYNC, 0, 0, 1);
-        while (fsync(fd) != 0) {
-            if (errno == EINTR) continue;
-            result->sync_error = errno; break;
-        }
+        result->sync_error = SyncDescriptor(fd);
     }
     if (error == 0) error = result->sync_error;
     if (error == 0) error = CheckZeroTarget(fd, device, capacity, &initial);

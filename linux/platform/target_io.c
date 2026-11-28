@@ -59,6 +59,85 @@ int DropTargetCache(int fd)
 	return posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED);
 }
 
+int ReadExactlyAt(int fd, void* buffer, size_t size, uint64_t offset, target_cancelled_t cancelled)
+{
+	uint8_t* bytes = buffer;
+	size_t done = 0;
+
+	while (done < size) {
+		if (cancelled != NULL && cancelled())
+			return ECANCELED;
+		const ssize_t count = pread(fd, bytes + done, size - done, (off_t)(offset + done));
+		if (count < 0 && errno == EINTR)
+			continue;
+		if (count <= 0)
+			return count < 0 ? errno : EIO;
+		done += (size_t)count;
+	}
+	return 0;
+}
+
+int WriteExactlyAt(int fd, const void* buffer, size_t size, uint64_t offset,
+	target_cancelled_t cancelled, uint64_t* written)
+{
+	const uint8_t* bytes = buffer;
+	size_t done = 0;
+
+	while (done < size) {
+		if (cancelled != NULL && cancelled())
+			return ECANCELED;
+		const ssize_t count = pwrite(fd, bytes + done, size - done, (off_t)(offset + done));
+		if (count < 0 && errno == EINTR)
+			continue;
+		if (count <= 0)
+			return count < 0 ? errno : EIO;
+		done += (size_t)count;
+		if (written != NULL)
+			*written += (uint64_t)count;
+	}
+	return 0;
+}
+
+int SyncDescriptor(int fd)
+{
+	while (fsync(fd) != 0) {
+		if (errno != EINTR)
+			return errno;
+	}
+	return 0;
+}
+
+enum { TARGET_WRITEBACK_WINDOW_BYTES = 32 * 1024 * 1024 };
+
+int AdvanceTargetWriteback(int fd, TARGET_WRITEBACK* writeback, uint64_t end)
+{
+	const unsigned wait_flags = SYNC_FILE_RANGE_WAIT_BEFORE | SYNC_FILE_RANGE_WRITE | SYNC_FILE_RANGE_WAIT_AFTER;
+
+	if (writeback->disabled || end < writeback->submitted)
+		return 0;
+	while (end - writeback->submitted >= TARGET_WRITEBACK_WINDOW_BYTES) {
+		const uint64_t window = writeback->submitted;
+		if (sync_file_range(fd, (off_t)window, TARGET_WRITEBACK_WINDOW_BYTES, SYNC_FILE_RANGE_WRITE) != 0) {
+			const bool unsupported = errno == EINVAL || errno == ENOSYS || errno == EOPNOTSUPP || errno == ESPIPE;
+			if (!unsupported)
+				return errno;
+			writeback->disabled = true; // The final fsync alone still flushes this target.
+			return 0;
+		}
+		writeback->submitted += TARGET_WRITEBACK_WINDOW_BYTES;
+		const bool previous_pending = writeback->completed < window;
+		if (previous_pending) {
+			const uint64_t length = window - writeback->completed;
+			if (sync_file_range(fd, (off_t)writeback->completed, (off_t)length, wait_flags) != 0)
+				return errno;
+			// Advisory: written-back pages no longer crowd out other cached data.
+			(void)posix_fadvise(fd, (off_t)writeback->completed, (off_t)length, POSIX_FADV_DONTNEED);
+			writeback->completed = window;
+		}
+	}
+	return 0;
+}
+
 int CheckEmptyTargetDirectory(int root)
 {
 	int fd = openat(root, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC);

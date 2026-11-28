@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "media_integrity.h"
+#include "target_io.h"
 #include "hash_native.h"
 #include "image_report.h"
 #include "image_file.h"
@@ -30,11 +31,9 @@ const char* const manifestNames[] = {nullptr, "md5sum.txt", "MD5SUMS"};
 
 int syncFile(int descriptor, int& syncError)
 {
-    int status;
-    do { status = fsync(descriptor); } while (status != 0 && errno == EINTR);
-    if (status == 0) return 0;
-    if (syncError == 0) syncError = errno;
-    return errno;
+    const int error = SyncDescriptor(descriptor);
+    if (error != 0 && syncError == 0) syncError = error;
+    return error;
 }
 
 int verifyBytes(int descriptor, const QByteArray& expected)

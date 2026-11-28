@@ -100,46 +100,22 @@ static int CheckFiles(const IMAGE_FILE_SOURCE* source, const char* path, int tar
 
 static int ReadBuffer(int fd, uint8_t* buffer, size_t size, uint64_t offset)
 {
-	ssize_t count;
-	size_t position = 0;
-
-	while (position < size) {
-		if (IsRufusJobCancelled())
-			return ECANCELED;
-		count = pread(fd, buffer + position, size - position, (off_t)(offset + position));
-		if (count < 0 && errno == EINTR)
-			continue;
-		if (count <= 0)
-			return count == 0 ? EIO : errno;
-		position += (size_t)count;
-	}
-	return 0;
+	return ReadExactlyAt(fd, buffer, size, offset, IsRufusJobCancelled);
 }
 
 static int WriteBuffer(int fd, const uint8_t* buffer, size_t size, uint64_t offset,
 	uint64_t total, RAW_WRITE_RESULT* result)
 {
-	ssize_t count;
-	size_t position = 0;
-
-	while (position < size) {
-		if (IsRufusJobCancelled())
-			return ECANCELED;
-		count = pwrite(fd, buffer + position, size - position, (off_t)(offset + result->bytes_written));
-		if (count < 0 && errno == EINTR)
-			continue;
-		if (count <= 0)
-			return count == 0 ? EIO : errno;
-		position += (size_t)count;
-		result->bytes_written += (uint64_t)count;
-		_UpdateProgressWithInfo(RAW_WRITE_COPY, 0, result->bytes_written, total, 0);
-	}
-	return 0;
+	const int error = WriteExactlyAt(fd, buffer, size, offset + result->bytes_written,
+		IsRufusJobCancelled, &result->bytes_written);
+	_UpdateProgressWithInfo(RAW_WRITE_COPY, 0, result->bytes_written, total, 0);
+	return error;
 }
 
 static int CopyImage(int source, int target, uint64_t offset, uint64_t total, uint8_t* buffer,
 	RAW_WRITE_RESULT* result)
 {
+	TARGET_WRITEBACK writeback = { offset, offset, false };
 	size_t size;
 	int error;
 
@@ -149,17 +125,10 @@ static int CopyImage(int source, int target, uint64_t offset, uint64_t total, ui
 		error = ReadBuffer(source, buffer, size, result->bytes_written);
 		if (error == 0)
 			error = WriteBuffer(target, buffer, size, offset, total, result);
+		if (error == 0)
+			error = AdvanceTargetWriteback(target, &writeback, offset + result->bytes_written);
 		if (error != 0)
 			return error;
-	}
-	return 0;
-}
-
-static int SyncTarget(int target)
-{
-	while (fsync(target) != 0) {
-		if (errno != EINTR)
-			return errno;
 	}
 	return 0;
 }
@@ -211,7 +180,7 @@ static int WriteImage(const IMAGE_FILE_SOURCE* source, const char* source_path,
 		result->phase = RAW_WRITE_SYNC;
 	if (result->bytes_written != 0) {
 		_UpdateProgressWithInfo(RAW_WRITE_SYNC, 0, 0, 0, 1);
-		result->sync_error = SyncTarget(target_fd);
+		result->sync_error = SyncDescriptor(target_fd);
 	}
 	if (error == 0)
 		error = result->sync_error;

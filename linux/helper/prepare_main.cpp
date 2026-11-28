@@ -60,6 +60,9 @@
 
 namespace
 {
+// PKEXEC_UID, parsed once in main(): the authorized caller in device mode, or
+// the caller named for an unprivileged file-mode job. Invalid values are 0.
+uid_t helperCaller = 0;
 constexpr int sectorBytes = 512;
 constexpr int sectorsPerTrack = 63;
 constexpr int requestTimeoutMs = 120000;
@@ -161,7 +164,7 @@ protected:
         rufus::PrepareImageOutcome outcome;
         emit phase(QStringLiteral("checking"));
         if (request_.deviceOperation != 0) {
-            const uid_t caller = uid_t(qEnvironmentVariable("PKEXEC_UID").toUInt());
+            const uid_t caller = helperCaller;
             rufus::RunDeviceOperation(request_, caller, saveEspRecord, this, outcome);
             emit result(outcome); return;
         }
@@ -174,7 +177,7 @@ protected:
         if (request_.rawWrite)
         {
             outcome.rawWrite = true;
-            const uid_t caller = uid_t(qEnvironmentVariable("PKEXEC_UID").toUInt());
+            const uid_t caller = helperCaller;
             outcome.error = rufus::WriteRawDevice(request_, caller, outcome.raw);
             outcome.syncError = outcome.raw.sync_error;
             outcome.started = outcome.raw.bytes_written != 0 || badBlocks.started();
@@ -191,14 +194,14 @@ protected:
         // Retain selected bytes before opening or changing the target. The
         // writer uses this snapshot and never reopens a host cache/staging path.
         if (request_.msDos) {
-            const uid_t caller = uid_t(qEnvironmentVariable("PKEXEC_UID").toUInt());
+            const uid_t caller = helperCaller;
             QByteArray bytes;
             outcome.error = rufus::ReadMsDosImage(request_.dosImagePath,caller,bytes);
             if (outcome.error == 0) outcome.error = rufus::ReadMsDosFiles(bytes,selectedDosFiles_);
             if (outcome.error != 0) { emit result(outcome); return; }
         }
         if (request_.hasSyslinuxResources()) {
-            const uid_t caller = uid_t(qEnvironmentVariable("PKEXEC_UID").toUInt());
+            const uid_t caller = helperCaller;
             QByteArray bytes;
             outcome.error = rufus::LoadPrepareSyslinuxResources(request_,caller,bytes);
             if (!outcome.error) outcome.error = rufus::DecodeSyslinuxResources(bytes,selectedSyslinux_);
@@ -208,7 +211,7 @@ protected:
         {
             GPT_IMAGE_RESULT partition = {};
             outcome.error = rufus::PlanFormatPartition(request_, partition);
-            const uid_t caller = uid_t(qEnvironmentVariable("PKEXEC_UID").toUInt());
+            const uid_t caller = helperCaller;
             if (outcome.error == 0 && request_.grub4dos)
             {
                 outcome.error = rufus::LoadPrepareGrub4dosLoader(request_, caller, selectedLoader_);
@@ -234,7 +237,7 @@ protected:
                 : (request_.syslinux || request_.mbr) ? rufus::PrepareDeviceTarget::Table::Mbr
                 : rufus::PrepareDeviceTarget::Table::Gpt;
             rufus::PrepareDeviceTarget target(request_, table);
-            const uid_t caller = uid_t(qEnvironmentVariable("PKEXEC_UID").toUInt());
+            const uid_t caller = helperCaller;
             if (!request_.imagePath.isEmpty())
                 outcome.error = source.open(caller);
             if (outcome.error == 0 && request_.windowsToGo)
@@ -450,7 +453,7 @@ private:
 
     int checkSyslinux(rufus::IsoWriteCheck& checked, IsoView& view, quint64 offset)
     {
-        const uid_t caller = uid_t(qEnvironmentVariable("PKEXEC_UID").toUInt());
+        const uid_t caller = helperCaller;
         int error = request_.syslinuxSelection == BT_IMAGE
             ? rufus::CheckIsoWriteImage(request_, caller, checked, &view.source, true)
             : rufus::CheckNativeSyslinuxGeometry(request_.fileSystem, request_.logicalSectorSize, offset, checked.problem);
@@ -545,7 +548,7 @@ private:
             // Use trusted image facts checked before any partition writes.
             // The client supplies choices, never XML or its destination path.
             rufus::IsoWriteCheck fresh;
-            const uid_t caller = uid_t(qEnvironmentVariable("PKEXEC_UID").toUInt());
+            const uid_t caller = helperCaller;
             const bool checkedBeforeTargetAccess = checkedImage_.analysis.tree_complete;
             if (!checkedBeforeTargetAccess)
                 error = rufus::CheckIsoWriteImage(request_, caller, fresh);
@@ -1781,6 +1784,7 @@ int main(int argc, char** argv)
     const bool fileMode = argc == 1 && ordinaryUser;
     if (!fileMode && !authorizedRoot)
         return 77;
+    helperCaller = callerValid && caller < UINT32_MAX ? uid_t(caller) : 0;
     if (deviceMode)
     {
         // Native validation must query the real system service, never a bus

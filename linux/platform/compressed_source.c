@@ -86,6 +86,22 @@ static int GzipError(int status)
 	return status == Z_DATA_ERROR || status == Z_NEED_DICT ? EBADMSG : EIO;
 }
 
+int DeliverDecodedBytes(COMPRESSED_IMAGE_RESULT* completed, compressed_data_t consumer, void* context,
+	const uint8_t* data, size_t size)
+{
+	if (consumer != NULL) {
+		const int error = consumer(context, data, size, completed->decoded_bytes);
+		if (error != 0)
+			return error > 0 ? error : EIO;
+	}
+	const size_t remaining = sizeof(completed->prefix) - completed->prefix_size;
+	const size_t copy = size < remaining ? size : remaining;
+	memcpy(completed->prefix + completed->prefix_size, data, copy);
+	completed->prefix_size += copy;
+	completed->decoded_bytes += size;
+	return 0;
+}
+
 /* Compact only between inflate calls. pread does not move the caller's offset.
  * Read in batches; repeated short reads and EINTR cannot masquerade as EOF. */
 static int FillGzipInput(GZIP_READER* reader, const IMAGE_FILE_SOURCE* source, unsigned minimum)
@@ -143,16 +159,9 @@ static int DecodeGzip(GZIP_READER* reader, const IMAGE_FILE_SOURCE* source, uint
 		if (produced != 0) {
 			if (raw_crc != NULL)
 				*raw_crc = (uint32_t)crc32(*raw_crc, reader->output, (uInt)produced);
-			if (consumer != NULL) {
-				error = consumer(context, reader->output, produced, completed->decoded_bytes);
-				if (error != 0)
-					return error > 0 ? error : EIO;
-			}
-			const size_t remaining = sizeof(completed->prefix) - completed->prefix_size;
-			const size_t copy = produced < remaining ? produced : remaining;
-			memcpy(completed->prefix + completed->prefix_size, reader->output, copy);
-			completed->prefix_size += copy;
-			completed->decoded_bytes += produced;
+			error = DeliverDecodedBytes(completed, consumer, context, reader->output, produced);
+			if (error != 0)
+				return error;
 		}
 		if (status == Z_STREAM_END) {
 			completed->members++;

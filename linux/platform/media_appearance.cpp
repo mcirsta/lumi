@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "media_appearance.h"
+#include "target_io.h"
 #include "rufus_reporting.h"
 #include "rufus_build_info.h"
 #include <QFile>
@@ -39,13 +40,9 @@ int checkDirectory(int directory, bool& udf)
 
 int syncFile(int fd, MediaAppearanceResult& result)
 {
-    while (fsync(fd) != 0)
-    {
-        if (errno == EINTR) continue;
-        result.syncError = errno;
-        return errno;
-    }
-    return 0;
+    const int error = SyncDescriptor(fd);
+    if (error != 0) result.syncError = error;
+    return error;
 }
 
 int writeVerified(int fd, const QByteArray& bytes, MediaAppearanceResult& result)

@@ -98,17 +98,7 @@ static int EmitVtsiBytes(const uint8_t* bytes, size_t size, compressed_data_t co
 {
 	if (IsRufusJobCancelled())
 		return ECANCELED;
-	if (consumer != NULL) {
-		const int error = consumer(context, bytes, size, completed->decoded_bytes);
-		if (error != 0)
-			return error > 0 ? error : EIO;
-	}
-	const size_t prefix_space = sizeof(completed->prefix) - completed->prefix_size;
-	const size_t copy = size < prefix_space ? size : prefix_space;
-	memcpy(completed->prefix + completed->prefix_size, bytes, copy);
-	completed->prefix_size += copy;
-	completed->decoded_bytes += size;
-	return 0;
+	return DeliverDecodedBytes(completed, consumer, context, bytes, size);
 }
 
 static int ScanVtsiSegments(const IMAGE_FILE_SOURCE* source, uint64_t table_offset,

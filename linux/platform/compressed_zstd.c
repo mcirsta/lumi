@@ -89,16 +89,9 @@ static int DecodeZstd(ZSTD_READER* reader, ZSTD_DStream* decoder, uint64_t maxim
 		if (decoded.pos > maximum - completed->decoded_bytes)
 			return EFBIG;
 		if (decoded.pos != 0) {
-			if (consumer != NULL) {
-				error = consumer(context, output, decoded.pos, completed->decoded_bytes);
-				if (error != 0)
-					return error > 0 ? error : EIO;
-			}
-			const size_t prefix_space = sizeof(completed->prefix) - completed->prefix_size;
-			const size_t copy = decoded.pos < prefix_space ? decoded.pos : prefix_space;
-			memcpy(completed->prefix + completed->prefix_size, output, copy);
-			completed->prefix_size += copy;
-			completed->decoded_bytes += decoded.pos;
+			error = DeliverDecodedBytes(completed, consumer, context, output, decoded.pos);
+			if (error != 0)
+				return error;
 		}
 		if (status == 0) {
 			completed->members++;

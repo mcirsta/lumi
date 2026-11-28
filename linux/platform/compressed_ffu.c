@@ -717,12 +717,8 @@ static int ConsumeFfuLogical(compressed_data_t consumer, void* context, COMPRESS
 	while (bytes != 0) {
 		if (IsRufusJobCancelled()) return ECANCELED;
 		const size_t count = bytes < FFU_TRANSFER ? (size_t)bytes : FFU_TRANSFER;
-		int error = consumer != NULL ? consumer(context, data, count, completed->decoded_bytes) : 0;
-		if (error != 0) return error < 0 ? EIO : error;
-		const size_t room = sizeof(completed->prefix) - completed->prefix_size;
-		const size_t copy = count < room ? count : room;
-		memcpy(completed->prefix + completed->prefix_size, data, copy);
-		completed->prefix_size += copy; completed->decoded_bytes += count;
+		const int error = DeliverDecodedBytes(completed, consumer, context, data, count);
+		if (error != 0) return error;
 		data += count; bytes -= count;
 	}
 	return 0;

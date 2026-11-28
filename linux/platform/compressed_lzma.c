@@ -148,18 +148,11 @@ static ssize_t transformer_write(transformer_state_t* state, const void* data, s
 		const size_t count = remaining < LZMA_IO_BYTES ? remaining : LZMA_IO_BYTES;
 		if (count > reader->maximum - completed->decoded_bytes)
 			AbortLzma(reader, EFBIG);
-		if (reader->consumer != NULL) {
-			const int error = reader->consumer(reader->context, bytes + offset, count, completed->decoded_bytes);
-			if (error != 0)
-				AbortLzma(reader, error > 0 ? error : EIO);
-		}
+		const int error = DeliverDecodedBytes(completed, reader->consumer, reader->context, bytes + offset, count);
+		if (error != 0)
+			AbortLzma(reader, error);
 		if (reader->zip_crc != NULL)
 			*reader->zip_crc = (uint32_t)crc32(*reader->zip_crc, bytes + offset, (uInt)count);
-		const size_t prefix_space = sizeof(completed->prefix) - completed->prefix_size;
-		const size_t copy = count < prefix_space ? count : prefix_space;
-		memcpy(completed->prefix + completed->prefix_size, bytes + offset, copy);
-		completed->prefix_size += copy;
-		completed->decoded_bytes += count;
 		offset += count;
 	}
 	return (ssize_t)size;

@@ -115,18 +115,11 @@ static int DecodeBzip2(BZIP_READER* reader, uint64_t maximum,
 			if (produced > maximum - completed->decoded_bytes)
 				return EFBIG;
 			if (produced != 0) {
-				if (consumer != NULL) {
-					error = consumer(context, reader->output, produced, completed->decoded_bytes);
-					if (error != 0)
-						return error > 0 ? error : EIO;
-				}
+				error = DeliverDecodedBytes(completed, consumer, context, reader->output, produced);
+				if (error != 0)
+					return error;
 				if (reader->zip_crc != NULL)
 					*reader->zip_crc = (uint32_t)crc32(*reader->zip_crc, reader->output, (uInt)produced);
-				const size_t remaining = sizeof(completed->prefix) - completed->prefix_size;
-				const size_t copy = produced < remaining ? produced : remaining;
-				memcpy(completed->prefix + completed->prefix_size, reader->output, copy);
-				completed->prefix_size += copy;
-				completed->decoded_bytes += produced;
 			}
 			if (decoder->writeCount == RETVAL_LAST_BLOCK)
 				break;

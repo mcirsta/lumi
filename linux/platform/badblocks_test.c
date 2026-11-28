@@ -55,12 +55,9 @@ static int CheckJob(const BADBLOCK_JOB* job)
 
 static int SyncJob(BADBLOCK_JOB* job)
 {
-    while (fsync(job->fd) != 0) {
-        if (errno == EINTR) continue;
-        job->result->sync_error = errno;
-        return errno;
-    }
-    return 0;
+    const int error = SyncDescriptor(job->fd);
+    if (error != 0) job->result->sync_error = error;
+    return error;
 }
 
 static void PatternFill(uint8_t* buffer, unsigned pattern, uint64_t position)

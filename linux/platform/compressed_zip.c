@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Retained-source adapter for Rufus's first-central-entry ZIP image policy. */
 #include "compressed_zip.h"
+#include "target_io.h"
 #include "compressed_bzip2.h"
 #include "compressed_lzma.h"
 #include "compressed_xz.h"
@@ -69,18 +70,9 @@ static int ReadZipAt(ZIP_READER* reader, uint64_t offset, void* bytes, size_t si
 {
 	if (offset > reader->size || size > reader->size - offset)
 		return EBADMSG;
-	size_t done = 0;
-	while (done < size) {
-		if (IsRufusJobCancelled())
-			return ECANCELED;
-		const ssize_t count = pread(reader->source->fd, (uint8_t*)bytes + done,
-			size - done, (off_t)(offset + done));
-		if (count < 0 && errno == EINTR)
-			continue;
-		if (count <= 0)
-			return count < 0 ? errno : EIO;
-		done += (size_t)count;
-	}
+	const int error = ReadExactlyAt(reader->source->fd, bytes, size, offset, IsRufusJobCancelled);
+	if (error != 0)
+		return error;
 	return IsRufusJobCancelled() ? ECANCELED : 0;
 }
 
@@ -296,19 +288,12 @@ static int ReadStoredZip(ZIP_READER* reader, const ZIP_ENTRY* entry, uint64_t of
 		int error = ReadZipAt(reader, offset + completed->decoded_bytes, reader->input, size);
 		if (error != 0)
 			return error;
-		if (consumer != NULL) {
-			error = consumer(context, reader->input, size, completed->decoded_bytes);
-			if (error != 0)
-				return error > 0 ? error : EIO;
-		}
+		error = DeliverDecodedBytes(completed, consumer, context, reader->input, size);
+		if (error != 0)
+			return error;
 		if (IsRufusJobCancelled())
 			return ECANCELED;
 		crc = (uint32_t)crc32(crc, reader->input, (uInt)size);
-		const size_t space = sizeof(completed->prefix) - completed->prefix_size;
-		const size_t copy = size < space ? size : space;
-		memcpy(completed->prefix + completed->prefix_size, reader->input, copy);
-		completed->prefix_size += copy;
-		completed->decoded_bytes += size;
 	}
 	if (crc != entry->crc)
 		return EBADMSG;

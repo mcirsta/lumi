@@ -175,20 +175,11 @@ static int ReadXzSlice(const IMAGE_FILE_SOURCE* source, uint64_t offset, uint64_
 			break;
 		}
 		if (buffer.out_pos != 0) {
-			if (consumer != NULL)
-				error = consumer(context, output, buffer.out_pos, completed->decoded_bytes);
-			if (error != 0) {
-				if (error < 0)
-					error = EIO;
+			error = DeliverDecodedBytes(completed, consumer, context, output, buffer.out_pos);
+			if (error != 0)
 				break;
-			}
 			if (zip_crc != NULL)
 				*zip_crc = (uint32_t)crc32(*zip_crc, output, (uInt)buffer.out_pos);
-			const size_t remaining = sizeof(completed->prefix) - completed->prefix_size;
-			const size_t copy = buffer.out_pos < remaining ? buffer.out_pos : remaining;
-			memcpy(completed->prefix + completed->prefix_size, output, copy);
-			completed->prefix_size += copy;
-			completed->decoded_bytes += buffer.out_pos;
 		}
 		if (status == XZ_STREAM_END) {
 			/* Windows' unpack_xz_stream stops at the first stream, including

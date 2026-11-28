@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "legacy_iso.h"
+#include "target_io.h"
 #include "image_file.h"
 #include "iso_file.h"
 #include "rufus_reporting.h"
@@ -106,13 +107,9 @@ int checkDirectory(int directory, bool& ntfs, dev_t& device)
 
 int syncFile(int file, LegacyIsoResult& result)
 {
-    while (fsync(file) != 0)
-    {
-        if (errno == EINTR) continue;
-        if (!result.syncError) result.syncError = errno;
-        return errno;
-    }
-    return 0;
+    const int error = SyncDescriptor(file);
+    if (error != 0 && !result.syncError) result.syncError = error;
+    return error;
 }
 
 int setLoaderAttributes(int file, bool ntfs)

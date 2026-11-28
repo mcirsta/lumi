@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "zip_extract.h"
+#include "target_io.h"
 #include "compressed_zip.h"
 #include "rufus_reporting.h"
 #include "progress_policy.h"
@@ -21,12 +22,9 @@ constexpr quint64 allocationSectorBytes = 512;
 
 int syncZipOutput(int descriptor, ZipExtractResult& result)
 {
-    while (fsync(descriptor) != 0) {
-        if (errno == EINTR) continue;
-        result.syncError = errno;
-        return errno;
-    }
-    return 0;
+    const int error = SyncDescriptor(descriptor);
+    if (error != 0) result.syncError = error;
+    return error;
 }
 
 int zipEntryPath(const ZIP_ARCHIVE_ENTRY& entry, QByteArray& path)

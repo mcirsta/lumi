@@ -11,6 +11,8 @@
 #include <unistd.h>
 
 static int active, cancelled, source_fd, target_fd, reads, writes, syncs, synced, drops;
+static int writeback_starts, writeback_waits, writeback_drops;
+static uint64_t writeback_started, writeback_waited;
 static const char* fault;
 static const char* source_path;
 static IMAGE_FILE_SOURCE source = { .fd = -1 };
@@ -182,12 +184,53 @@ int WrappedAdvise(int fd, off_t offset, off_t length, int advice)
 {
 	if (!active)
 		return RealAdvise(fd, offset, length, advice);
-	if (fd != target_fd || !synced || result.bytes_verified != 0 || advice != POSIX_FADV_DONTNEED)
+	if (fd != target_fd || advice != POSIX_FADV_DONTNEED)
+		abort();
+	if (result.phase == RAW_WRITE_COPY) {
+		// Writeback drops only a window it has already waited for.
+		if ((uint64_t)offset + (uint64_t)length > writeback_waited)
+			abort();
+		writeback_drops++;
+		return RealAdvise(fd, offset, length, advice);
+	}
+	if (!synced || result.bytes_verified != 0)
 		abort();
 	if (strcmp(fault, "drop-fail") == 0)
 		return EIO;
 	drops++;
 	return RealAdvise(fd, offset, length, advice);
+}
+
+int __real_sync_file_range(int, off_t, off_t, unsigned int);
+int __wrap_sync_file_range(int fd, off_t offset, off_t length, unsigned int flags)
+{
+	const unsigned int wait = SYNC_FILE_RANGE_WAIT_BEFORE | SYNC_FILE_RANGE_WRITE | SYNC_FILE_RANGE_WAIT_AFTER;
+	if (!active)
+		return __real_sync_file_range(fd, offset, length, flags);
+	if (fd != target_fd || result.phase != RAW_WRITE_COPY || offset < 0 || length <= 0)
+		abort();
+	const uint64_t end = (uint64_t)offset + (uint64_t)length;
+	// Ranges are written before submission; a wait covers only submitted ranges
+	// and always leaves the newest submitted window in flight.
+	if (end > target_offset + result.bytes_written)
+		abort();
+	if (flags == SYNC_FILE_RANGE_WRITE) {
+		if ((uint64_t)offset != writeback_started && writeback_starts != 0)
+			abort();
+		writeback_starts++;
+		writeback_started = end;
+	} else if (flags == wait) {
+		if ((uint64_t)offset != writeback_waited || end >= writeback_started)
+			abort();
+		writeback_waits++;
+		writeback_waited = end;
+	} else
+		abort();
+	if (strcmp(fault, "writeback-fail") == 0) {
+		errno = EIO;
+		return -1;
+	}
+	return __real_sync_file_range(fd, offset, length, flags);
 }
 
 static int DescriptorCount(void)
@@ -255,6 +298,7 @@ int main(int argc, char** argv)
 		cancelled = 1;
 	if (strcmp(fault, "block-request") == 0)
 		options.device = mbr.device = 1;
+	writeback_waited = target_offset;
 	active = 1;
 	if (mbr_payload)
 		error = WriteMbrUefiNtfsImage(&source, source_path, target_fd, &mbr, &result);
@@ -271,9 +315,10 @@ int main(int argc, char** argv)
 	if (strcmp(fault, "fifo") != 0 && lseek(target_fd, 0, SEEK_CUR) != TARGET_POSITION)
 		abort();
 	printf("{\"error\":%d,\"phase\":%d,\"written\":%llu,\"verified\":%llu,"
-		"\"sync_error\":%d,\"syncs\":%d,\"drops\":%d}\n", error, result.phase,
+		"\"sync_error\":%d,\"syncs\":%d,\"drops\":%d,\"writeback_starts\":%d,"
+		"\"writeback_waits\":%d,\"writeback_drops\":%d}\n", error, result.phase,
 		(unsigned long long)result.bytes_written, (unsigned long long)result.bytes_verified,
-		result.sync_error, syncs, drops);
+		result.sync_error, syncs, drops, writeback_starts, writeback_waits, writeback_drops);
 	CloseImageFileSource(&source);
 	if (close(target_fd) != 0 || DescriptorCount() != before)
 		abort();

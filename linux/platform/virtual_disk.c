@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "virtual_disk.h"
+#include "target_io.h"
 #include "rufus_reporting.h"
 #include <errno.h>
 #include <fcntl.h>
@@ -15,15 +16,7 @@ int ReadVirtualDiskRawFile(const VIRTUAL_DISK_NODE* node, uint64_t offset, void*
 {
 	const uint64_t size = (uint64_t)node->source.info.st_size;
 	if (offset > size || bytes > size - offset) return EBADMSG;
-	uint8_t* output = data;
-	while (bytes != 0) {
-		if (IsIsoScanCancelled()) return ECANCELED;
-		const ssize_t count = pread(node->source.fd, output, bytes, (off_t)offset);
-		if (count < 0 && errno == EINTR) continue;
-		if (count <= 0) return count < 0 ? errno : EIO;
-		output += count; bytes -= (size_t)count; offset += (uint64_t)count;
-	}
-	return 0;
+	return ReadExactlyAt(node->source.fd, data, bytes, offset, IsIsoScanCancelled);
 }
 
 int ReadVirtualDiskFile(VIRTUAL_DISK_NODE* node, uint64_t offset, void* data, size_t bytes)
