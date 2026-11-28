@@ -4,6 +4,9 @@
 
 namespace rufus
 {
+// Rufus 4.16 SetupWinPE refuses smaller setupldr.bin files as too small to patch.
+constexpr int WinPeMinimumLoaderBytes = 64;
+
 /* Prepare legacy WinPE files in the caller's retained, private extracted root.
  * Reuse SetupWinPE's directory selection and loader patches. All required
  * sources/text and destinations are checked before the first write. An existing

@@ -202,7 +202,7 @@ int main(int argc, char** argv)
         const int expectedFlags = UNATTEND_SILENT_INSTALL | UNATTEND_SET_USER |
             UNATTEND_NO_DATA_COLLECTION | UNATTEND_DUPLICATE_LOCALE;
         const bool flagsAndAccount = request.windowsFlags == expectedFlags
-            && request.windowsUsername == QStringLiteral("Măriuș_Test") && request.windowsSilentConfirmed;
+            && request.windowsUsername == QStringLiteral("Măriuș.Test") && request.windowsSilentConfirmed;
         const bool selection = request.windowsInstallPath == QStringLiteral("/sources/install.wim") && request.windowsEdition == 1;
         const auto& region = request.windowsRegion;
         const bool locales = region.uiLanguage == QStringLiteral("en-US") && region.uiLanguageFallback.isEmpty()

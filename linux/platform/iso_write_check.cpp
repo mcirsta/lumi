@@ -1,6 +1,7 @@
 #include "efi_architecture.h"
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "iso_write_check.h"
+#include "winpe_prepare.h"
 #include "ntfs_format.h"
 #include "media_integrity.h"
 #include "format_options.h"
@@ -147,8 +148,7 @@ int checkWinPeFile(const ISO_ANALYSIS_SOURCE& source, const WinPeFile& file, Win
     int error = readWinPeFile(source, file.source, limit, bytes);
     if (error != 0)
         return error;
-    constexpr qsizetype excludedLoaderTail = 32; // Shared PatchWinPeLoader scan tail.
-    if (index == WinPeLoader && bytes.size() <= excludedLoaderTail)
+    if (index == WinPeLoader && bytes.size() < WinPeMinimumLoaderBytes)
         return EBADMSG;
     if (!file.existing.isEmpty())
     {

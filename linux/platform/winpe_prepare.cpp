@@ -21,7 +21,6 @@ namespace
 constexpr int directoryFlags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
 constexpr qsizetype bufferBytes = 64 * 1024;
 constexpr qsizetype maxBootFileBytes = CONFIG_PATCH_MAX_BYTES;
-constexpr qsizetype minimumLoaderBytes = 64; // Rufus 4.16 SetupWinPE: "too small to patch".
 
 struct SetupFile
 {
@@ -341,7 +340,7 @@ int PrepareWinPeRootFiles(int root, uint16_t winpe, bool usesMinint, bool option
                 error = found == ENOENT ? 0 : (found == 0 ? EEXIST : found);
         }
     }
-    if (error == 0 && files[loaderIndex].bytes.size() < minimumLoaderBytes)
+    if (error == 0 && files[loaderIndex].bytes.size() < WinPeMinimumLoaderBytes)
         error = EBADMSG;
     if (error == 0 && plan.copy_sif)
     {

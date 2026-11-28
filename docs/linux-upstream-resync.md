@@ -6,6 +6,10 @@ previous upstream base was `18ae93bf`; the merge brings 43 upstream commits.
 The two commits after the 4.16 tag (`bed2c336`) open the 4.17 development line,
 so `src/rufus.rc` and the Linux version become `4.17.2447-linux-preview.49`.
 
+The fork does not run Coverity: `.github/workflows/coverity.yml` is deleted (the
+fork has no Coverity token). If upstream changes that file, resolve the
+modify/delete conflict by keeping the deletion. `_coverity.cmd` stays unchanged.
+
 Use this record for the next resync. Upstream fixes that apply cleanly to
 Windows-only code can still be missing from the shared extracted files or from
 a Linux implementation of the same operation. Review each upstream commit

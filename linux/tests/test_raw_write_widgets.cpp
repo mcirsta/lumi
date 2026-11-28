@@ -3692,7 +3692,7 @@ private slots:
         QCOMPARE(controller_->isoWriter().state(), rufus::IsoWriteState::AwaitingConfirmation);
         QCOMPARE(controller_->isoWriter().request().windowsFlags, flags);
         const bool localAccount = flags & UNATTEND_SET_USER;
-        const QString username = localAccount ? QStringLiteral("Rufus_Test_User") : QString();
+        const QString username = localAccount ? QStringLiteral("Rufus.Test_User") : QString(); // 4.16 keeps '.'.
         QCOMPARE(controller_->isoWriter().request().windowsUsername, username);
         QCOMPARE(helperStarts, 0);
         rufus::IsoWriteController nextSession;
@@ -3748,7 +3748,7 @@ private slots:
         const auto request = controller_->isoWriter().request();
         QCOMPARE(request.windowsFlags, UNATTEND_SET_USER | UNATTEND_NO_DATA_COLLECTION |
             UNATTEND_DUPLICATE_LOCALE | UNATTEND_SILENT_INSTALL);
-        QCOMPARE(request.windowsUsername, QStringLiteral("Măriuș_Test"));
+        QCOMPARE(request.windowsUsername, QStringLiteral("Măriuș.Test")); // 4.16 keeps '.'.
         QCOMPARE(request.windowsInstallPath, QStringLiteral("/sources/install.wim"));
         QCOMPARE(request.windowsEdition, 1);
         QCOMPARE(request.windowsRegion.inputLocale, QStringLiteral("0409:00020409;ro-RO"));

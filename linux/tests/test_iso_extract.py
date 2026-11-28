@@ -100,6 +100,55 @@ def check_tree(target, entries, empty=()):
     assert actual_dirs == expected_dirs, (actual_dirs, expected_dirs)
 
 
+ISO_SECTOR_BYTES = 2048
+JOLIET_ESCAPES = (b"%/@", b"%/C", b"%/E")
+
+
+def iso_directory(data, extent, size):
+    """Directory records in on-disk order: (identifier, extent, size, is_directory)."""
+    records, offset, end = [], extent * ISO_SECTOR_BYTES, extent * ISO_SECTOR_BYTES + size
+    while offset < end:
+        length = data[offset]
+        if length == 0:  # Records never cross a sector; skip its padding.
+            offset = (offset // ISO_SECTOR_BYTES + 1) * ISO_SECTOR_BYTES
+            continue
+        record = data[offset:offset + length]
+        identifier = record[33:33 + record[32]]
+        if identifier not in (b"\0", b"\1"):
+            records.append((identifier, int.from_bytes(record[2:6], "little"),
+                            int.from_bytes(record[10:14], "little"), bool(record[25] & 2)))
+        offset += length
+    return records
+
+
+def iso_root(data, joliet):
+    for sector in range(16, 32):
+        descriptor = data[sector * ISO_SECTOR_BYTES:(sector + 1) * ISO_SECTOR_BYTES]
+        is_joliet = descriptor[0] == 2 and descriptor[88:91] in JOLIET_ESCAPES
+        if (descriptor[0] == 1 and not joliet) or (is_joliet and joliet):
+            root = descriptor[156:190]
+            return iso_directory(data, int.from_bytes(root[2:6], "little"), int.from_bytes(root[10:14], "little"))
+        assert descriptor[0] != 255, "volume descriptor not found"
+    raise AssertionError("volume descriptor not found")
+
+
+def later_record_data(image, joliet=False, child=None):
+    """Data of the root's last regular-file record, or of the primary record of
+    child inside the root's last directory record.
+
+    Colliding source names become one output name, and the later record replaces
+    the earlier one. The mastering tool's host directory order decides which
+    source name gets the later ISO record, so read the order from the image."""
+    data = image.read_bytes()
+    records = iso_root(data, joliet)
+    if child is not None:
+        _, extent, size, _ = [record for record in records if record[3]][-1]
+        records = [record for record in iso_directory(data, extent, size)
+                   if record[0].split(b";")[0] == child.upper()]
+    _, extent, size, _ = [record for record in records if not record[3]][-1]
+    return data[extent * ISO_SECTOR_BYTES:extent * ISO_SECTOR_BYTES + size]
+
+
 def check_success(args, root):
     entries = {"MiXeD/ș-é.txt": b"UTF-8 names", "empty": b"", "one": b"x",
                "boot/data.bin": bytes(range(256)) * (MIB // 128) + b"tail",
@@ -263,7 +312,8 @@ def check_sanitized_names(args, root, udf):
     report = extract(args.probe, image, target)
     assert report["FILES"] == 2 and report["WRITTEN"] == len(b"firstsecond"), report
     assert report["REPLACEMENTS"] == report["TRUNCATIONS"] == 1, report
-    check_tree(target, {"bad_name.txt": b"second"})
+    # Renamed UDF records keep the deterministic first000/second00 order.
+    check_tree(target, {"bad_name.txt": b"second" if udf else later_record_data(image)})
     if not udf:
         # Joliet itself translates both names to the same source path. Each
         # visited record must supply its own extent; path lookup finds only
@@ -272,7 +322,7 @@ def check_sanitized_names(args, root, udf):
         target.mkdir()
         report = extract(args.probe, image, target, view="joliet")
         assert report["FILES"] == 2 and report["WRITTEN"] == len(b"firstsecond"), report
-        check_tree(target, {"bad_name.txt": b"second"})
+        check_tree(target, {"bad_name.txt": later_record_data(image, joliet=True)})
 
 
 def make_merged_image(root, name, mkisofs, udf=False):
@@ -308,6 +358,8 @@ def check_replacements(args, root, udf):
     report = extract(args.probe, image, target)
     assert report["FILES"] == 4 and report["DIRECTORIES"] == 4, report
     assert report["REPLACEMENTS"] == report["TRUNCATIONS"] == 1, report
+    if not udf:
+        expected["part_dir/same.txt"] = later_record_data(image, child=b"same.txt")
     check_tree(target, expected, ["part_dir/empty"])
     assert image.read_bytes() == original
 
