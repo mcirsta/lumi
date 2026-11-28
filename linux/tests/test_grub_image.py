@@ -44,7 +44,8 @@ def main():
         "/boot/grub2/i386-pc/normal.mod": payload("2.06", debug=True),
         "/EFI/BOOT/grubx64.efi": payload("2.06", "GRUB version %s", ("fat", "ntfs", "fat", "ext2"), True),
         "/centos/normal.mod": payload("2.04", "GRUB  version %s\n"),
-        "/extra/grub.efi": payload("2.14", filesystems=("exfat", "FAT", "ntfs")),
+        "/extra/grub.efi": payload("2.16", filesystems=("exfat", "FAT", "ntfs")),
+        "/older/grub.efi": payload("2.14"),
         "/zero/normal.mod": payload("0.97"),
         "/unknown/normal.mod": bytes(4096),
         "/small/normal.mod": b"no GRUB here",
@@ -77,7 +78,9 @@ def main():
         inspect(args.executable, image, [efi], ("2.06-gdie-demo", 5, "fat,ntfs,ext2"), flags=128,
                 names=("2.06-gdie-demo", "2.06-gdie", "2.06", "2"))
         inspect(args.executable, image, ["/centos/normal.mod"], ("2.04", 0, ""), names=("2.04", "2"))
-        inspect(args.executable, image, ["/extra/grub.efi"], ("2.14", 7, "exfat,FAT,ntfs"))
+        # The embedded core is GRUB 2.16: an equal version needs no lookup, 2.14 does.
+        inspect(args.executable, image, ["/extra/grub.efi"], ("2.16", 7, "exfat,FAT,ntfs"))
+        inspect(args.executable, image, ["/older/grub.efi"], ("2.14", 0, ""), names=("2.14", "2"))
         inspect(args.executable, image, [normal, efi, "/extra/grub.efi"],
                 ("2.12", 7, "fat,ntfs,ext2,exfat,FAT"), flags=129, names=("2.12", "2"))
         inspect(args.executable, image, ["/two/normal.mod"], ("2.12", 0, ""), names=("2.12", "2"))

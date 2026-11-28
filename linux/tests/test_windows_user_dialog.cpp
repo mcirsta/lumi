@@ -210,7 +210,7 @@ private slots:
         auto* actions = dialog.findChild<QDialogButtonBox*>();
         QVERIFY(edit && actions);
         edit->setText(QStringLiteral("  Rufus.Test&User  "));
-        QCOMPARE(dialog.username(), QStringLiteral("Rufus_Test_User"));
+        QCOMPARE(dialog.username(), QStringLiteral("Rufus.Test_User")); // Rufus 4.16 allows '.'.
         QVERIFY(actions->button(QDialogButtonBox::Ok)->isEnabled());
         edit->setText(QString(70, QChar(0x0219)));
         QVERIFY(!actions->button(QDialogButtonBox::Ok)->isEnabled());
@@ -292,7 +292,7 @@ private slots:
         const auto& options = dialog.options();
         QCOMPARE(options.windowsFlags, UNATTEND_SILENT_INSTALL | UNATTEND_SET_USER |
             UNATTEND_NO_DATA_COLLECTION | UNATTEND_DUPLICATE_LOCALE);
-        QCOMPARE(options.windowsUsername, QStringLiteral("Rufus_Test"));
+        QCOMPARE(options.windowsUsername, QStringLiteral("Rufus.Test"));
         QCOMPARE(options.windowsEdition, 4); // Native index, not dropdown position or label.
         QCOMPARE(options.windowsInstallPath, QStringLiteral("/sources/install.esd"));
         QCOMPARE(options.windowsRegion.inputLocale, QStringLiteral("0409:00020409;ro-RO"));

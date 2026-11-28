@@ -2,6 +2,7 @@
 #include "partition_image.h"
 #include "target_io.h"
 #include "partition_layout.h"
+#include "image_report.h"
 #include "rufus_reporting.h"
 
 #include <libfdisk.h>
@@ -386,6 +387,11 @@ int PlanGptImageLayout(const GPT_IMAGE_OPTIONS* options, GPT_IMAGE_RESULT* resul
 		result->offset = NextWindowsPartition(result->msr_offset, result->msr_size, options);
 		if (result->offset == 0 || result->offset >= data_end) return ENOSPC;
 	}
+	// drive.c:CreatePartition limits an ISO -> ESP main partition to 1 GiB.
+	const bool oversized_esp = options->efi_system && data_end > result->offset
+		&& data_end - result->offset > MAX_ISO_TO_ESP_SIZE;
+	if (oversized_esp)
+		data_end = result->offset + MAX_ISO_TO_ESP_SIZE;
 	result->size = GetMainPartitionSize(result->offset, data_end,
 		options->sector_size, options->sectors_per_track, options->cluster_size);
 	if (result->size == 0)

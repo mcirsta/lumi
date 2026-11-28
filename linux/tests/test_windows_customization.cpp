@@ -96,7 +96,7 @@ private slots:
         QVERIFY(modified.isEmpty()); // Adding an OEM answer leaves source files unchanged.
         const QByteArray xml = read(root.filePath(answerPath));
         QVERIFY(xml.contains("processorArchitecture=\"amd64\""));
-        QVERIFY(xml.contains("<Name>Rufus_Test_User</Name>"));
+        QVERIFY(xml.contains("<Name>Rufus.Test_User</Name>")); // Rufus 4.16 allows '.'.
         QVERIFY(xml.contains("BypassNRO"));
         QVERIFY(xml.contains("<ProtectYourPC>3</ProtectYourPC>"));
         QVERIFY(xml.contains("<PreventDeviceEncryption>true</PreventDeviceEncryption>"));

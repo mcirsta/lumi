@@ -10,8 +10,8 @@ extern "C"
 
 // Existing Rufus patcher inputs. Only the verification call below sets pointers;
 // the qualified embedded bytes, never disk contents, are used as patch templates.
-unsigned char* syslinux_ldlinux[2];
-unsigned long syslinux_ldlinux_len[2];
+uint8_t* syslinux_ldlinux_buf[2];
+uint32_t syslinux_ldlinux_len[2];
 uint32_t SECTOR_SHIFT = 9;
 uint32_t SECTOR_SIZE = 512;
 }
@@ -63,14 +63,14 @@ int CheckSyslinuxPayload(int bootType, int fileSystem, const QByteArray& beforeB
     unsigned char adv[2 * ADV_SIZE];
     syslinux_reset_adv(adv);
     QByteArray expectedBoot = beforeBoot;
-    syslinux_ldlinux[0] = reinterpret_cast<unsigned char*>(expected.data());
-    syslinux_ldlinux[1] = reinterpret_cast<unsigned char*>(bootTemplate.data());
+    syslinux_ldlinux_buf[0] = reinterpret_cast<uint8_t*>(expected.data());
+    syslinux_ldlinux_buf[1] = reinterpret_cast<uint8_t*>(bootTemplate.data());
     syslinux_ldlinux_len[0] = payload.paddedBytes;
     syslinux_ldlinux_len[1] = syslinuxSectorBytes;
     const int installedSectors = (payload.paddedBytes + sizeof(adv)) / syslinuxSectorBytes;
     const int patched = syslinux_patch(sectors.constData(), installedSectors, 0, 0, fileSystem == FS_NTFS ? "/" : nullptr, nullptr);
     syslinux_make_bootsect(expectedBoot.data(), fileSystem == FS_NTFS ? Syslinux::NTFS : Syslinux::VFAT);
-    memset(syslinux_ldlinux, 0, sizeof(syslinux_ldlinux));
+    memset(syslinux_ldlinux_buf, 0, sizeof(syslinux_ldlinux_buf));
     memset(syslinux_ldlinux_len, 0, sizeof(syslinux_ldlinux_len));
     expected.append(reinterpret_cast<const char*>(adv), sizeof(adv));
     const bool loaderMatches = patched == payload.paddedBytes && expected == installed;

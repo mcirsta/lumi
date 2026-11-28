@@ -570,7 +570,7 @@ private slots:
         if (error == 0)
         {
             const QByteArray xml = read(answer);
-            QVERIFY(xml.contains("<Name>ToGo_User</Name>"));
+            QVERIFY(xml.contains("<Name>ToGo.User</Name>")); // Rufus 4.16 allows '.'.
             QVERIFY(xml.contains("<ProtectYourPC>3</ProtectYourPC>"));
             QVERIFY(xml.contains("BypassNRO"));
             QCOMPARE(xml.contains("<SanPolicy>4</SanPolicy>"), offlineSan);
@@ -1025,7 +1025,6 @@ private slots:
     {
         QTest::addColumn<QString>("name");
         QTest::newRow("firmware") << QStringLiteral("Windows/Boot/EFI_EX/bootmgfw_EX.efi");
-        QTest::newRow("manager") << QStringLiteral("Windows/Boot/EFI_EX/bootmgr_EX.efi");
         QTest::newRow("fonts") << QStringLiteral("Windows/Boot/Fonts_EX");
     }
 
@@ -1039,6 +1038,20 @@ private slots:
         QCOMPARE(read(target_ + "/bootmgr.efi"), QByteArray("original manager"));
         QCOMPARE(overwriteCalls, 0);
         QVERIFY(!QFile::exists(target_ + '/' + AnswerPath));
+    }
+
+    void caMissingManagerKeepsCurrentLoader()
+    {
+        // Rufus 4.16: Windows 11 26H2 images have no bootmgr_EX.efi in EFI_EX.
+        prepareCaFiles();
+        makeWim(2, true, false, true);
+        changeSetupFile("Windows/Boot/EFI_EX/bootmgr_EX.efi");
+        QCOMPARE(apply(26200, UNATTEND_USE_MS2023_BOOTLOADERS), 0);
+        QCOMPARE(read(target_ + "/bootmgr.efi"), QByteArray("original manager"));
+        QCOMPARE(read(target_ + "/efi/boot/bootx64.efi"), QByteArray(96 * 1024, 'F') + "-2");
+        QVERIFY(!modified_.contains(QStringLiteral("bootmgr.efi")));
+        QVERIFY(modified_.contains(QStringLiteral("efi/boot/bootx64.efi")));
+        QCOMPARE(overwriteCalls, 0);
     }
 
     void caFontDirectories_data()

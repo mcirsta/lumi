@@ -268,11 +268,15 @@ int extractAndReplace(WIMStruct* wim, int image, const BootFile& file,
     return error;
 }
 
+// An absent optional payload leaves the current loader and sets replaced=false.
 int replaceLoader(WIMStruct* wim, int image, const char* path,
-    const QByteArray& temporary, int parent, const QByteArray& name)
+    const QByteArray& temporary, int parent, const QByteArray& name, bool optional, bool& replaced)
 {
+    replaced = false;
     QList<BootFile> files;
     int result = wimlib_iterate_dir_tree(wim, image, path, 0, collectBootFile, &files);
+    if (result == WIMLIB_ERR_PATH_DOES_NOT_EXIST && optional)
+        return 0;
     if (result == 0 && files.size() != 1)
         result = WIMLIB_ERR_NOT_A_REGULAR_FILE;
     if (result != 0)
@@ -281,7 +285,9 @@ int replaceLoader(WIMStruct* wim, int image, const char* path,
             wimlib_get_error_string(static_cast<wimlib_error_code>(result)));
         return result == WIMLIB_ERR_ABORTED_BY_PROGRESS ? ECANCELED : EIO;
     }
-    return extractAndReplace(wim, image, files.first(), temporary, parent, name);
+    const int error = extractAndReplace(wim, image, files.first(), temporary, parent, name);
+    replaced = error == 0;
+    return error;
 }
 
 int bootName(int directory, const QByteArray& requested, QByteArray& name)
@@ -519,7 +525,9 @@ int copyBootFiles(WIMStruct* wim, int image, int root, const QByteArray& tempora
                 error = errno;
                 break;
             }
-            error = replaceLoader(wim, image, "Windows/Boot/EFI_EX/bootmgfw_EX.efi", temporary, boot, name);
+            bool loaderReplaced = false;
+            error = replaceLoader(wim, image, "Windows/Boot/EFI_EX/bootmgfw_EX.efi", temporary, boot, name,
+                false, loaderReplaced);
             if (error == 0) {
                 if (modified != nullptr) modified->append(QStringLiteral("efi/boot/") + QString::fromLatin1(name));
                 ++replaced;
@@ -528,12 +536,19 @@ int copyBootFiles(WIMStruct* wim, int image, int root, const QByteArray& tempora
         }
         close(boot);
     }
+    // Rufus 4.16: Windows 11 26H2 doesn't have a bootmgr.efi in EFI_EX.
+    bool managerReplaced = false;
     if (error == 0)
-        error = replaceLoader(wim, image, "Windows/Boot/EFI_EX/bootmgr_EX.efi", temporary, root, "bootmgr.efi");
-    if (error == 0)
+        error = replaceLoader(wim, image, "Windows/Boot/EFI_EX/bootmgr_EX.efi", temporary, root, "bootmgr.efi",
+            true, managerReplaced);
+    if (error == 0 && managerReplaced)
     {
         if (modified != nullptr) modified->append(QStringLiteral("bootmgr.efi"));
-        uprintf("Replaced %d EFI bootloader files with 'Windows UEFI CA 2023' compatible versions.", replaced + 1);
+        ++replaced;
+    }
+    if (error == 0)
+    {
+        uprintf("Replaced %d EFI bootloader files with 'Windows UEFI CA 2023' compatible versions.", replaced);
         uprintf("The target PC must have the 'Windows UEFI CA 2023' Secure Boot certificate installed.");
     }
     return error;

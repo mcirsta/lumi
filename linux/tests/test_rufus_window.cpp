@@ -274,7 +274,7 @@ private slots:
         QCOMPARE(bootCombo_->itemText(4), QStringLiteral("Syslinux 4.07"));
         QCOMPARE(bootCombo_->itemText(5), QStringLiteral("Syslinux 6.04"));
         QCOMPARE(bootCombo_->itemText(6), QStringLiteral("ReactOS"));
-        QCOMPARE(bootCombo_->itemText(7), QStringLiteral("Grub 2.14"));
+        QCOMPARE(bootCombo_->itemText(7), QStringLiteral("Grub 2.16"));
         QCOMPARE(bootCombo_->itemText(8), QStringLiteral("Grub4DOS 0.4.6a"));
         QCOMPARE(bootCombo_->itemText(9), QStringLiteral("UEFI:NTFS"));
         bootCombo_->setCurrentIndex(index);
@@ -381,9 +381,9 @@ private slots:
         auto* partitions = window_->findChild<QComboBox*>(QStringLiteral("partitionCombo"));
         auto* filesystems = window_->findChild<QComboBox*>(QStringLiteral("fileSystemCombo"));
         auto* target = window_->findChild<QComboBox*>(QStringLiteral("targetCombo"));
-        QCOMPARE(bootCombo_->findText(QStringLiteral("Grub 2.14")), -1);
+        QCOMPARE(bootCombo_->findText(QStringLiteral("Grub 2.16")), -1);
         QTest::mouseClick(advanced, Qt::LeftButton);
-        const int index = bootCombo_->findText(QStringLiteral("Grub 2.14"));
+        const int index = bootCombo_->findText(QStringLiteral("Grub 2.16"));
         QCOMPARE(index, 7);
         bootCombo_->setCurrentIndex(index);
         QVERIFY(QMetaObject::invokeMethod(bootCombo_, "activated", Q_ARG(int, index)));
@@ -412,7 +412,7 @@ private slots:
         QCOMPARE(partitions->currentText(), QStringLiteral("MBR"));
         QTest::mouseClick(advanced, Qt::LeftButton);
         QCOMPARE(controller_->selection().bootType, int(BT_IMAGE));
-        QCOMPARE(bootCombo_->findText(QStringLiteral("Grub 2.14")), -1);
+        QCOMPARE(bootCombo_->findText(QStringLiteral("Grub 2.16")), -1);
     }
 
     void standaloneBootSelection()

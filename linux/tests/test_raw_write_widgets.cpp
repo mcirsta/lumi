@@ -698,7 +698,7 @@ class TestRawWriteWidgets : public QObject
             QTest::mouseClick(window_->findChild<QToolButton*>(QStringLiteral("advancedDriveButton")), Qt::LeftButton);
         const QString bootName = bootType == BT_SYSLINUX_V4 ? QStringLiteral("Syslinux 4.07")
             : bootType == BT_SYSLINUX_V6 ? QStringLiteral("Syslinux 6.04")
-            : bootType == BT_GRUB2 ? QStringLiteral("Grub 2.14")
+            : bootType == BT_GRUB2 ? QStringLiteral("Grub 2.16")
             : bootType == BT_GRUB4DOS ? QStringLiteral("Grub4DOS 0.4.6a")
             : bootType == BT_MSDOS ? QStringLiteral("MS-DOS")
             : bootType == BT_REACTOS ? QStringLiteral("ReactOS")
@@ -2722,8 +2722,8 @@ private slots:
         else
         {
             QCOMPARE(selected.origin, rufus::Grub2CoreOrigin::Embedded);
-            QCOMPARE(selected.bytes.size(), 42742);
-            QCOMPARE(selected.sha256.toHex(), QByteArray("9a2c946704017fa8dc4e03a8a58d754d2d1607c2d2cd74f0e2920133f1192809"));
+            QCOMPARE(selected.bytes.size(), 43239);
+            QCOMPARE(selected.sha256.toHex(), QByteArray("5f3ec6f568fc07e36f108463c2de0a8287e9650dd0bdd8b9879cb4faf0f13882"));
         }
         QCOMPARE(selected.sha256, QCryptographicHash::hash(selected.bytes, QCryptographicHash::Sha256));
         QVERIFY(!request.hasGrub2Core()); // Existing process staging owns the temporary path.
@@ -6285,7 +6285,7 @@ private slots:
         QVERIFY(confirmation && confirmation->isVisible());
         const QString format = ext ? QStringLiteral("ext%1").arg(filesystem == FS_EXT2 ? 2 : 3) : ntfs ? QStringLiteral("NTFS")
             : QStringLiteral("FAT%1").arg(filesystem == FS_FAT16 ? 16 : 32);
-        QVERIFY(confirmation->informativeText().contains(QStringLiteral("Grub 2.14 — MBR, ") + format));
+        QVERIFY(confirmation->informativeText().contains(QStringLiteral("Grub 2.16 — MBR, ") + format));
         QVERIFY(!confirmation->informativeText().contains(QStringLiteral("Image:")));
         if (ext) QVERIFY(confirmation->informativeText().contains(QStringLiteral("Cluster size: Default")));
         QCOMPARE(confirmation->defaultButton(), confirmation->button(QMessageBox::Cancel));
@@ -6311,7 +6311,7 @@ private slots:
         QTRY_COMPARE_WITH_TIMEOUT(controller_->isoWriter().state(), rufus::IsoWriteState::Complete, writeTimeoutMs);
         QCOMPARE(progress_->value(), MAX_PROGRESS);
         QCOMPARE(progress_->format(), QStringLiteral("READY"));
-        QCOMPARE(controller_->isoWriter().statusText(), QStringLiteral("Grub 2.14 creation completed."));
+        QCOMPARE(controller_->isoWriter().statusText(), QStringLiteral("Grub 2.16 creation completed."));
         QCOMPARE(completionBeeps, 1);
         QCOMPARE(completionAlerts, 1);
         QCOMPARE(helperStarts, 1);
@@ -6340,7 +6340,7 @@ private slots:
         selectFormat(FS_FAT32, 64 * 1024 * 1024, BT_GRUB2);
         auto* boot = window_->findChild<QComboBox*>(QStringLiteral("bootCombo"));
         auto* advanced = window_->findChild<QToolButton*>(QStringLiteral("advancedDriveButton"));
-        QCOMPARE(boot->currentText(), QStringLiteral("Grub 2.14"));
+        QCOMPARE(boot->currentText(), QStringLiteral("Grub 2.16"));
         QCOMPARE(controller_->selection().imagePath, image);
         QCOMPARE(boot->itemData(1).toString(), image);
         QVERIFY(boot->toolTip().isEmpty());
@@ -6402,11 +6402,11 @@ private slots:
         for (const char* mode : {"deny", "sync-error", "cleanup-error", "wrong-layout", "skip-finalizing", "short-copy"})
             QTest::newRow(mode) << QString::fromLatin1(mode) << QString() << int(FS_FAT32);
         QTest::newRow("cancel-format") << QStringLiteral("hold-formatting") << QStringLiteral("Formatting FAT32...") << int(FS_FAT32);
-        QTest::newRow("cancel-bootloader") << QStringLiteral("hold-bootloader") << QStringLiteral("Installing Grub 2.14...") << int(FS_FAT32);
+        QTest::newRow("cancel-bootloader") << QStringLiteral("hold-bootloader") << QStringLiteral("Installing Grub 2.16...") << int(FS_FAT32);
         QTest::newRow("cancel-finalize") << QStringLiteral("hold-finalizing") << QStringLiteral("Finalizing, please wait...") << int(FS_FAT32);
         QTest::newRow("ntfs-sync-error") << QStringLiteral("sync-error") << QString() << int(FS_NTFS);
         QTest::newRow("ntfs-cancel-format") << QStringLiteral("hold-formatting") << QStringLiteral("Formatting NTFS...") << int(FS_NTFS);
-        QTest::newRow("ntfs-cancel-bootloader") << QStringLiteral("hold-bootloader") << QStringLiteral("Installing Grub 2.14...") << int(FS_NTFS);
+        QTest::newRow("ntfs-cancel-bootloader") << QStringLiteral("hold-bootloader") << QStringLiteral("Installing Grub 2.16...") << int(FS_NTFS);
     }
 
     void standaloneGrub2FailureAndCancel()

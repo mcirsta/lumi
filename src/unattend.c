@@ -19,6 +19,7 @@
 
 #include "unattend.h"
 #include "strarray.h"
+#include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -28,6 +29,20 @@ extern void uprintf(const char* format, ...);
 enum { UNATTEND_COMMAND_CAPACITY = 260 };
 
 const char* const bypass_name[UNATTEND_BYPASS_COUNT] = { "BypassTPMCheck", "BypassSecureBootCheck", "BypassRAMCheck" };
+
+/* parser.c:trim() for the borrowed user name, guarded for an all-space value
+ * and for UTF-8 bytes passed to isspace(). */
+static void TrimUserName(char* username)
+{
+	size_t length = strlen(username);
+	size_t start = 0;
+
+	while (length > 0 && isspace((unsigned char)username[length - 1]))
+		username[--length] = '\0';
+	while (start < length && isspace((unsigned char)username[start]))
+		start++;
+	memmove(username, username + start, length - start + 1);
+}
 
 bool IsUnattendUserNameReserved(const char* username)
 {
@@ -347,6 +362,8 @@ bool WriteUnattendXml(FILE* fd, const RUFUS_UNATTEND_OPTIONS* options,
 					fprintf(fd, "      <TimeZone>%s</TimeZone>\n", options->timezone);
 			}
 			if (flags & UNATTEND_SET_USER) {
+				// Remove leading and trailing whitespaces (https://github.com/pbatard/rufus/issues/2950)
+				TrimUserName(options->username);
 				if (IsUnattendUserNameReserved(options->username)) {
 					uprintf("WARNING: '%s' is not allowed as local account name - Option ignored", options->username);
 				} else if (options->username[0] != 0) {
@@ -358,7 +375,7 @@ bool WriteUnattendXml(FILE* fd, const RUFUS_UNATTEND_OPTIONS* options,
 						*p = '_';
 					uprintf("• Use '%s' for local account name", options->username);
 					if (strcmp(org_username, options->username) != 0)
-						uprintf("WARNING: Local account name contained unallowed characters and has been sanitized");
+						uprintf("WARNING: Local account name '%s' contained unallowed characters and has been sanitized", org_username);
 					free(org_username);
 					// If we create a local account in unattend.xml, then we can get Windows 11
 					// 22H2 to skip MSA even if the network is connected during installation.

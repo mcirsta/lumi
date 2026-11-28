@@ -13,5 +13,5 @@ The private C reader retains the original variable payload fields through
 `CDIO_NATIVE_READER`. Public C/C++ headers expose the same fixed record prefixes;
 C callers keep a standard flexible filename tail. GNU zero-length payload arrays
 are not exposed to public callers. The `rufus_cdio_header_layout` check compares
-40 sizes and offsets between the private C reader, public C and public C++ views.
+41 sizes and offsets between the private C reader, public C and public C++ views.
 The on-disk decoder and private C layout retain their original definitions.

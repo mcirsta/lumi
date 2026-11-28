@@ -155,7 +155,9 @@ int AnalyzeIsoImageWithSource(const char* image, uint64_t image_size,
 	}
 	if (analysis->report.mismatch_size > 0)
 		analysis->pending |= ISO_PENDING_TRUNCATED;
-	const iso_extension_mask_t content_mask = GetIsoExtensionMask(options->enable_joliet, options->enable_rockridge, false, NULL);
+	// Rufus 4.16 reads scan-time bootloaders with the scan's mask, so recorded
+	// Rock Ridge paths keep their case when Joliet would name them differently.
+	const iso_extension_mask_t content_mask = mask;
 	result = ScanSyslinuxBootloaders(image, content_mask, &state, options->embedded_sl_version);
 	if (result == ISO_SCAN_ERROR || result == ISO_SCAN_CANCELLED)
 		goto out;

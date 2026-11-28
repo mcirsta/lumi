@@ -259,7 +259,7 @@ void runGui(const QDBusConnection& bus, int fileSystem, bool legacy)
     {
         QTest::mouseClick(window.findChild<QToolButton*>(QStringLiteral("advancedDriveButton")), Qt::LeftButton);
         auto* boot = window.findChild<QComboBox*>(QStringLiteral("bootCombo"));
-        boot->setCurrentIndex(boot->findText(QStringLiteral("Grub 2.14")));
+        boot->setCurrentIndex(boot->findText(QStringLiteral("Grub 2.16")));
         require(QMetaObject::invokeMethod(boot, "activated", Q_ARG(int, boot->currentIndex())), "choose GRUB2");
         QTest::mouseClick(window.findChild<QToolButton*>(QStringLiteral("advancedFormatButton")), Qt::LeftButton);
         auto* fs = window.findChild<QComboBox*>(QStringLiteral("fileSystemCombo"));
@@ -306,8 +306,8 @@ void runGui(const QDBusConnection& bus, int fileSystem, bool legacy)
         require(request.windowsBios && request.enhancedInstall && request.fileSystem == fileSystem, "Windows Alt+E filesystem request");
         require(!request.grub2 && !request.syslinux && !HAS_SYSLINUX(report), "independent Windows MBR and GRUB2 SBR");
         require(GetSecondaryBootType(BT_IMAGE, &report, false) == BT_GRUB2, "fresh GRUB2 SBR dispatch");
-        require(core.origin == rufus::Grub2CoreOrigin::Embedded && core.bytes.size() == 42742, "No freezes original embedded core");
-        require(core.sha256.toHex() == QByteArray("9a2c946704017fa8dc4e03a8a58d754d2d1607c2d2cd74f0e2920133f1192809"), "frozen core identity");
+        require(core.origin == rufus::Grub2CoreOrigin::Embedded && core.bytes.size() == 43239, "No freezes original embedded core");
+        require(core.sha256.toHex() == QByteArray("5f3ec6f568fc07e36f108463c2de0a8287e9650dd0bdd8b9879cb4faf0f13882"), "frozen core identity");
         require(!request.hasGrub2Core(), "process stages the frozen payload after confirmation");
     }
     if (grub4dosSbr)

@@ -40,6 +40,14 @@ QJsonObject release(bool beta = false)
         {"html_url", "https://github.com/mcirsta/rufus/releases/tag/linux-preview-40"},
         {"body", "Release notes\n<script>inert plain text</script>"}, {"assets", QJsonArray{asset}}};
 }
+// The window compares against this build's upstream version; stay above any of them.
+QJsonObject releaseNewerThanBuild()
+{
+    QJsonObject newer = release();
+    QJsonObject asset{{"name", "rufus-linux-preview-65535.0.0-linux-preview.40-x86_64.tar.gz"}, {"state", "uploaded"}, {"size", 7000000}};
+    newer["assets"] = QJsonArray{asset};
+    return newer;
+}
 QJsonObject windowsRelease()
 {
     auto value = release();
@@ -308,8 +316,8 @@ private slots:
     void ordinaryWindowManualCheck()
     {
         QFETCH(QString, kind);
-        HttpFixture server; QVERIFY(server.listen(QHostAddress::LocalHost)); configure(server, {release()});
-        if (kind == "failed") server.responses[releasePath + "1"] = response(page({release()}));
+        HttpFixture server; QVERIFY(server.listen(QHostAddress::LocalHost)); configure(server, {releaseNewerThanBuild()});
+        if (kind == "failed") server.responses[releasePath + "1"] = response(page({releaseNewerThanBuild()}));
         if (kind == "cancelled") { server.holdHeaders.insert(releasePath + "1"); server.holdHeaders.insert("/sbat_level.txt"); }
         { rufus::ApplicationSettings settings; settings.setValue(QStringLiteral("LastApplicationUpdateCheck"), QStringLiteral("123")); }
         rufus::PolicyUpdateSources policies; policies.textRoot = server.url("/"); policies.dbx.clear();

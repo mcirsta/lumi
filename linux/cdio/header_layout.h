@@ -5,7 +5,7 @@
 #include <cdio/udf.h>
 
 #ifdef __cplusplus
-#define CDIO_STAT_FILENAME_OFFSET (offsetof(iso9660_stat_t, b_xa) + sizeof(bool))
+#define CDIO_STAT_FILENAME_OFFSET (offsetof(iso9660_stat_t, max_filename_size) + sizeof(int16_t))
 #else
 #define CDIO_STAT_FILENAME_OFFSET offsetof(iso9660_stat_t, filename)
 #endif
@@ -43,6 +43,7 @@
     X(iso_stat_xa_offset, offsetof(iso9660_stat_t, xa)) \
     X(iso_stat_type_offset, offsetof(iso9660_stat_t, type)) \
     X(iso_stat_b_xa_offset, offsetof(iso9660_stat_t, b_xa)) \
+    X(iso_stat_max_filename_size_offset, offsetof(iso9660_stat_t, max_filename_size)) \
     X(udf_directory_i_part_start_offset, offsetof(udf_dirent_t, i_part_start)) \
     X(udf_directory_fid_offset, offsetof(udf_dirent_t, fid)) \
     X(udf_directory_fe_offset, offsetof(udf_dirent_t, fe)) \

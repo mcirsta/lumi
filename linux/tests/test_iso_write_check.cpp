@@ -2981,7 +2981,7 @@ private slots:
         QFile file(output.filePath(QStringLiteral("sources/$OEM$/$$/Panther/unattend.xml")));
         QVERIFY(file.open(QIODevice::ReadOnly));
         const QByteArray xml = file.readAll();
-        QVERIFY(xml.contains("<Name>Rufus_Test</Name>"));
+        QVERIFY(xml.contains("<Name>Rufus.Test</Name>")); // Rufus 4.16 allows '.'.
         QVERIFY(xml.contains("<ProtectYourPC>3</ProtectYourPC>"));
         QCOMPARE(xml.count("SkuSiPolicy.p7b"), 1);
         QVERIFY(!xml.contains("windowsPE"));

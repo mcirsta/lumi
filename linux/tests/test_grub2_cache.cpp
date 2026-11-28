@@ -163,9 +163,9 @@ private slots:
         QFile embedded(QString::fromUtf8(RUFUS_GRUB2_CORE));
         QVERIFY(embedded.open(QIODevice::ReadOnly));
         original_ = embedded.readAll();
-        QCOMPARE(original_.size(), 42742);
+        QCOMPARE(original_.size(), 43239);
         QCOMPARE(QCryptographicHash::hash(original_, QCryptographicHash::Sha256).toHex(),
-            QByteArray("9a2c946704017fa8dc4e03a8a58d754d2d1607c2d2cd74f0e2920133f1192809"));
+            QByteArray("5f3ec6f568fc07e36f108463c2de0a8287e9650dd0bdd8b9879cb4faf0f13882"));
     }
 
     void init()

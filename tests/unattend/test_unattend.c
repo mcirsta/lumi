@@ -75,7 +75,7 @@ static void CheckArchitectureAndSections(void)
 
 static void CheckUserAndHostInputs(void)
 {
-	char xml[XML_CAPACITY], username[MAX_USERNAME_LENGTH] = "Rufus.Test&User";
+	char xml[XML_CAPACITY], username[MAX_USERNAME_LENGTH] = " \tRufus.Test&User \n";
 	uint32_t offsets[2];
 	RUFUS_UNATTEND_OPTIONS options = { 0 };
 	options.arch = ARCH_X86_64;
@@ -88,9 +88,10 @@ static void CheckUserAndHostInputs(void)
 	options.ui_language = "de-DE";
 	options.ui_language_fallback = "en-US";
 	Generate(&options, xml, offsets);
-	CHECK(strcmp(username, "Rufus_Test_User") == 0);
-	CHECK(strstr(xml, "<Name>Rufus_Test_User</Name>") != NULL);
-	CHECK(strstr(xml, "net user \"Rufus_Test_User\" /logonpasswordchg:yes") != NULL);
+	// Rufus 4.16 trims surrounding whitespace and allows '.' again.
+	CHECK(strcmp(username, "Rufus.Test_User") == 0);
+	CHECK(strstr(xml, "<Name>Rufus.Test_User</Name>") != NULL);
+	CHECK(strstr(xml, "net user \"Rufus.Test_User\" /logonpasswordchg:yes") != NULL);
 	CHECK(strstr(xml, "net accounts /maxpwage:unlimited") != NULL);
 	CHECK(strstr(xml, "<TimeZone>GTB Standard Time</TimeZone>") != NULL);
 	CHECK(strstr(xml, "<InputLocale>00000409</InputLocale>") != NULL);
@@ -106,6 +107,14 @@ static void CheckUserAndHostInputs(void)
 	Generate(&options, xml, offsets);
 	CHECK(strstr(xml, "<LocalAccount ") == NULL);
 	CHECK(strcmp(username, "aDmInIsTrAtOr") == 0);
+	strcpy(username, " Administrator\t");
+	Generate(&options, xml, offsets);
+	CHECK(strstr(xml, "<LocalAccount ") == NULL);
+	CHECK(strcmp(username, "Administrator") == 0);
+	strcpy(username, " \t ");
+	Generate(&options, xml, offsets);
+	CHECK(strstr(xml, "<LocalAccount ") == NULL);
+	CHECK(username[0] == '\0');
 	username[0] = '\0';
 	Generate(&options, xml, offsets);
 	CHECK(strstr(xml, "<LocalAccount ") == NULL);

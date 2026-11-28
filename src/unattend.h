@@ -35,9 +35,8 @@
 #define MAX_USERNAME_LENGTH         128			// Maximum size we'll accept for a WUE specified username
 // Per https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/microsoft-windows-shell-setup-useraccounts-localaccounts-localaccount-name
 // and https://learn.microsoft.com/en-us/previous-versions/cc722458(v=technet.10)#user-name-policies
-// Add '.' to the list because some folks also reported an issue with local accounts that have dots.
 // Also add '&', even as it could be escaped, as it's just not worth the trouble...
-#define USERNAME_INVALID_CHARS      "/\\[]:;|=.,+*?<>%@&\""
+#define USERNAME_INVALID_CHARS      "/\\[]:;|=,+*?<>%@&\""
 
 // The shared key names also serve Windows's offline registry customization.
 enum { UNATTEND_BYPASS_COUNT = 3 };

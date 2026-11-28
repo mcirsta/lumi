@@ -79,29 +79,29 @@ extern BOOL force_large_fat32, enable_ntfs_compression, lock_drive, zero_drive, 
 extern BOOL write_as_image, use_vds, write_as_esp, is_vds_available, has_ffu_support, use_rufus_mbr, append_silent;
 extern char* archive_path;
 uint8_t *grub2_buf = NULL, *sec_buf = NULL;
-long grub2_len;
+uint32_t grub2_len;
 
 /*
  * Convert the fmifs outputs messages (that use an OEM code page) to UTF-8
  */
 static void OutputUTF8Message(const char* src)
 {
-	int len;
+	int len, wlen;
 	wchar_t* wdst = NULL;
 
 	if (src == NULL)
 		goto out;
 	len = (int)safe_strlen(src);
-	while ((len > 0) && ((src[len-1] == 0x0A) || (src[len-1] == 0x0D) || (src[len-1] == ' ')))
+	while ((len > 0) && ((src[len - 1] == 0x0A) || (src[len - 1] == 0x0D) || (src[len - 1] == ' ')))
 		len--;
 	if (len == 0)
 		goto out;
 
-	len = MultiByteToWideChar(CP_OEMCP, 0, src, len, NULL, 0);
-	if (len == 0)
+	wlen = MultiByteToWideChar(CP_OEMCP, 0, src, len, NULL, 0);
+	if (wlen == 0)
 		goto out;
-	wdst = (wchar_t*)calloc(len+1, sizeof(wchar_t));
-	if ((wdst == NULL) || (MultiByteToWideChar(CP_OEMCP, 0, src, len, wdst, len+1) == 0))
+	wdst = (wchar_t*)calloc(wlen + 1, sizeof(wchar_t));
+	if ((wdst == NULL) || (MultiByteToWideChar(CP_OEMCP, 0, src, len, wdst, wlen + 1) == 0))
 		goto out;
 	uprintf("%S", wdst);
 
@@ -856,7 +856,7 @@ static BOOL WriteSBR(HANDLE hPhysicalDrive)
 			uprintf("Writing Grub 2.0 SBR (from download) %s",
 				IsBufferInDB(grub2_buf, grub2_len)?"✓":"✗");
 			buf = grub2_buf;
-			size = (DWORD)grub2_len;
+			size = grub2_len;
 		} else {
 			uprintf("Writing Grub 2.0 SBR (from embedded)");
 			buf = GetResource(hMainInstance, MAKEINTRESOURCEA(IDR_GR_GRUB2_CORE_IMG), _RT_RCDATA, "core.img", &size, FALSE);
@@ -1365,7 +1365,7 @@ out:
  */
 DWORD WINAPI FormatThread(void* param)
 {
-	int r;
+	int i, r;
 	BOOL ret, windows_to_go, actual_lock_drive = lock_drive, write_as_ext = FALSE;
 	// Windows 11 and VDS (which I suspect is what fmifs.dll's FormatEx() is now calling behind the scenes)
 	// require us to unlock the physical drive to format the drive, else access denied is returned.
@@ -1379,7 +1379,7 @@ DWORD WINAPI FormatThread(void* param)
 	char *bb_msg, *volume_name = NULL;
 	char drive_name[] = "?:\\";
 	char drive_letters[27], fs_name[32], label[64];
-	char logfile[MAX_PATH], *userdir;
+	char path[MAX_PATH], *userdir;
 	char efi_dst[] = "?:\\efi\\boot\\bootx64.efi";
 	char kolibri_dst[] = "?:\\MTLD_F32";
 	char grub4dos_dst[] = "?:\\grldr";
@@ -1422,7 +1422,9 @@ DWORD WINAPI FormatThread(void* param)
 	}
 
 	// Unassign all drives letters
-	drive_name[0] = RemoveDriveLetters(DriveIndex, TRUE, FALSE);
+	// For raw images, keep the primary partition on the earliest prior letter
+	// so we don't steal the secondary partition's former mountpoint.
+	drive_name[0] = RemoveDriveLetters(DriveIndex, !((boot_type == BT_IMAGE) && write_as_image), FALSE);
 	if (drive_name[0] == 0) {
 		uprintf("Unable to find a drive letter to use");
 		ErrorStatus = RUFUS_ERROR(APPERR(ERROR_CANT_ASSIGN_LETTER));
@@ -1525,13 +1527,13 @@ try_clear:
 			// create a log file for bad blocks report. Since %USERPROFILE% may
 			// have localized characters, we use the UTF-8 API.
 			userdir = getenvU("USERPROFILE");
-			static_strcpy(logfile, userdir);
+			static_strcpy(path, userdir);
 			safe_free(userdir);
 			GetLocalTime(&lt);
-			safe_sprintf(&logfile[strlen(logfile)], sizeof(logfile) - strlen(logfile) - 1,
+			safe_sprintf(&path[strlen(path)], sizeof(path) - strlen(path) - 1,
 				"\\rufus_%04d%02d%02d_%02d%02d%02d.log",
 				lt.wYear, lt.wMonth, lt.wDay, lt.wHour, lt.wMinute, lt.wSecond);
-			log_fd = fopenU(logfile, "w+");
+			log_fd = fopenU(path, "w+");
 			if (log_fd == NULL) {
 				uprintf("Error: Could not create log file for bad blocks check");
 				goto out;
@@ -1547,7 +1549,7 @@ try_clear:
 					ErrorStatus = RUFUS_ERROR(APPERR(ERROR_BADBLOCKS_FAILURE));
 				ClearMBRGPT(hPhysicalDrive, SelectedDrive.DiskSize, SelectedDrive.SectorSize);
 				fclose(log_fd);
-				DeleteFileU(logfile);
+				DeleteFileU(path);
 				goto out;
 			}
 			uprintf("Bad Blocks: Check completed, %d bad block%s found. (%d/%d/%d errors)",
@@ -1562,11 +1564,11 @@ try_clear:
 				fprintf(log_fd, APPLICATION_NAME " bad blocks check ended on: %04d.%02d.%02d %02d:%02d:%02d",
 				lt.wYear, lt.wMonth, lt.wDay, lt.wHour, lt.wMinute, lt.wSecond);
 				fclose(log_fd);
-				r = Notification(MB_ABORTRETRYIGNORE | MB_ICONWARNING, lmprintf(MSG_010), lmprintf(MSG_012, bb_msg, logfile));
+				r = Notification(MB_ABORTRETRYIGNORE | MB_ICONWARNING, lmprintf(MSG_010), lmprintf(MSG_012, bb_msg, path));
 			} else {
 				// We didn't get any errors => delete the log file
 				fclose(log_fd);
-				DeleteFileU(logfile);
+				DeleteFileU(path);
 			}
 		} while (r == IDRETRY);
 		if (r == IDABORT) {
@@ -1844,8 +1846,8 @@ try_clear:
 			grub4dos_dst[0] = drive_name[0];
 			IGNORE_RETVAL(_chdirU(app_data_dir));
 			uprintf("Installing: %s (Grub4DOS loader) %s", grub4dos_dst,
-				IsFileInDB(FILES_DIR "\\grub4dos-" GRUB4DOS_VERSION "\\grldr")?"✓":"✗");
-			if (!CopyFileU(FILES_DIR "\\grub4dos-" GRUB4DOS_VERSION "\\grldr", grub4dos_dst, FALSE))
+				IsFileInDB(FILES_DIR "\\grub4dos-" GRUB4DOS_VERSION "\\grldr") ? "✓" : "✗");
+			if (!copy_signed_file(FILES_DIR "\\grub4dos-" GRUB4DOS_VERSION "\\grldr", grub4dos_dst))
 				uprintf("Failed to copy file: %s", WindowsErrorString());
 		} else if ((boot_type == BT_IMAGE) && (image_path != NULL) && (img_report.is_iso || img_report.is_windows_img)) {
 			UpdateProgress(OP_FILE_COPY, 0.0f);
@@ -1917,11 +1919,12 @@ try_clear:
 		RemountVolume(drive_name, TRUE);
 		// NTFS fixup (WinPE/AIK images don't seem to boot without an extra checkdisk)
 		if ((boot_type == BT_IMAGE) && (img_report.is_iso) && (fs_type == FS_NTFS)) {
-			// Try to ensure that all messages from Checkdisk will be in English
+			// If possible, ensure that all messages from CheckDisk are in English
 			if (PRIMARYLANGID(GetThreadUILanguage()) != LANG_ENGLISH) {
 				SetThreadUILanguage(MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US));
-				if (PRIMARYLANGID(GetThreadUILanguage()) != LANG_ENGLISH)
-					uprintf("Note: CheckDisk messages may be localized");
+				static_sprintf(path, "%s\\en-US\\ulib.dll.mui", system_dir);
+				if (PRIMARYLANGID(GetThreadUILanguage()) != LANG_ENGLISH || !PathFileExistsU(path))
+					uprintf("Note: Checkdisk messages may be localized");
 			}
 			CheckDisk(drive_name[0]);
 			UpdateProgress(OP_FINALIZE, -1.0f);
@@ -1948,18 +1951,26 @@ out:
 		PrintInfo(0, MSG_320, lmprintf(MSG_307));
 		Sleep(200);
 		VdsRescan(VDS_RESCAN_REFRESH, 0, TRUE);
-		// Trying to mount accessible partitions after writing an image leads to the
-		// creation of the infamous 'System Volume Information' folder on ESPs, which
-		// in turn leads to checksum errors for Ubuntu's boot/grub/efi.img (that maps
-		// to the Ubuntu ESP). So we only call the code below if there are no ESPs or
-		// if we're running a Ventoy image.
-		if ((GetEspOffset(DriveIndex) == 0) || (img_report.compression_type == BLED_COMPRESSION_VTSI)) {
-			WaitForLogical(DriveIndex, 0);
-			if (GetDrivePartitionData(SelectedDrive.DeviceNumber, fs_name, sizeof(fs_name), TRUE)) {
-				volume_name = GetLogicalName(DriveIndex, 0, TRUE, TRUE);
-				if ((volume_name != NULL) && (MountVolume(drive_name, volume_name)))
-					uprintf("Remounted %s as %c:", volume_name, toupper(drive_name[0]));
+		// Try to remount the first non ESP partition we see with a file system that Windows supports
+		if (GetDrivePartitionData(SelectedDrive.DeviceNumber, fs_name, sizeof(fs_name), TRUE) && 
+			(hPhysicalDrive = GetPhysicalHandle(DriveIndex, FALSE, TRUE, TRUE)) != INVALID_HANDLE_VALUE) {
+			int64_t esp_offset = GetEspOffset(hPhysicalDrive);
+			for (i = 0; i < min(SelectedDrive.nPartitions, MAX_PARTITIONS); i++) {
+				LARGE_INTEGER li = { .QuadPart = SelectedDrive.Partition[i].Offset };
+				if (li.QuadPart == esp_offset)	// Skip any ESP
+					continue;
+				const char* fs = GetFsName(hPhysicalDrive, li);
+				if (fs != NULL && (strcmp(fs, "NTFS") == 0 || strcmp(fs, "exFAT") == 0 ||
+					strcmp(fs, "ReFS") == 0 || strncmp(fs, "FAT", 3) == 0)) {
+					WaitForLogical(DriveIndex, li.QuadPart);
+					volume_name = GetLogicalName(DriveIndex, li.QuadPart, TRUE, TRUE);
+					if ((volume_name != NULL) && (MountVolume(drive_name, volume_name)))
+						uprintf("Remounted %s as %c:", volume_name, toupper(drive_name[0]));
+					free(volume_name);
+					break;
+				}
 			}
+			safe_closehandle(hPhysicalDrive);
 		}
 	}
 	if (IS_ERROR(ErrorStatus)) {

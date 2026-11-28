@@ -34,7 +34,7 @@ foreach(header errno.h fcntl.h inttypes.h limits.h memory.h stdarg.h stdbool.h
     check_include_file("${header}" ${feature})
 endforeach()
 foreach(symbol fseeko ftruncate memcpy memset strdup strndup snprintf vsnprintf
-        gmtime_r localtime_r timegm setenv unsetenv tzset)
+        gmtime_r localtime_r timegm setenv unsetenv tzset strtok_r)
     string(TOUPPER "HAVE_${symbol}" feature)
     check_symbol_exists(${symbol} "stdio.h;stdlib.h;string.h;time.h;unistd.h" ${feature})
 endforeach()

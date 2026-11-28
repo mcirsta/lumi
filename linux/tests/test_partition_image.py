@@ -15,6 +15,8 @@ import zlib
 from test_fat_format import copy_volume, invoke as format_image
 
 MIB = 1024 * 1024
+GIB = 1024 * MIB
+ISO_ESP_LIMIT_BYTES = GIB  # Rufus ISO -> ESP main-partition limit.
 SECTOR_BYTES = 512
 GPT_FIRST_USABLE_SECTOR = 34
 GPT_TAIL_SECTORS = 33
@@ -34,10 +36,12 @@ def trailing_extent(size, payload, track=63):
     return (end - length) // track_bytes * track_bytes, length
 
 
-def extent(size, cluster, track=63, payload=0):
+def extent(size, cluster, track=63, payload=0, esp=False):
     # Original Rufus order, independently calculated in sectors/bytes.
     end = trailing_extent(size, payload, track)[0] if payload else size - GPT_TAIL_SECTORS * SECTOR_BYTES
     usable_bytes = end - MIB
+    if esp:
+        usable_bytes = min(usable_bytes, ISO_ESP_LIMIT_BYTES)
     track_bytes = track * SECTOR_BYTES
     length = usable_bytes // track_bytes * track_bytes
     return MIB, length // cluster * cluster
@@ -93,11 +97,13 @@ def windows_extents(size, cluster, track):
     return [(MIB, 260*MIB), (after_esp, 128*MIB), (main, length)]
 
 
-def invoke(args, image, size, cluster=512, track=63, fault="none", error=0, started=True, payload=0, togo=False, persistence=0):
+def invoke(args, image, size, cluster=512, track=63, fault="none", error=0, started=True, payload=0, togo=False, persistence=0, esp=False):
     global runs
     command = [str(args.probe), str(image), str(size), str(cluster), str(track), fault, str(payload)]
     if togo:
         command.extend(["togo", str(persistence)])
+    elif esp:
+        command.append("esp")
     process = subprocess.run(command,
                              capture_output=True, timeout=TOOL_TIMEOUT_SECONDS)
     runs += 1
@@ -108,7 +114,7 @@ def invoke(args, image, size, cluster=512, track=63, fault="none", error=0, star
     assert values["POSITION"] == (-1 if fault == "pipe" else 17), values
     assert values["WRITES"] == int(started) and values["SYNCS"] >= int(started), values
     if error == 0:
-        expected = windows_extents(size, cluster, track)[2] if togo else extent(size, cluster, track, payload)
+        expected = windows_extents(size, cluster, track)[2] if togo else extent(size, cluster, track, payload, esp)
         assert (values["OFFSET"], values["SIZE"]) == expected, values
         assert (values["UEFI_OFFSET"], values["UEFI_SIZE"]) == trailing_extent(size, payload, track), values
     return values
@@ -242,6 +248,16 @@ def check_uefi_layouts(args, root):
             inspect_gpt(args, image, 64*MIB, 512, payload=payload)
 
 
+def check_esp_layouts(args, root):
+    # ISO -> ESP keeps the main partition at most 1 GiB, after the original
+    # track and cluster rounding; smaller disks keep the whole usable extent.
+    for size, cluster in [(512*MIB, 4096), (2*GIB + 512, 4096), (2*GIB, 65536)]:
+        image, _ = make_image(root, "esp.img", size, cluster)
+        report = invoke(args, image, size, cluster, esp=True)
+        assert report["SIZE"] <= ISO_ESP_LIMIT_BYTES, report
+        image.unlink()
+
+
 def check_windows_layouts(args, root):
     for cluster, track in [(512, 63), (4096, 63), (65536, 32)]:
         size = 512*MIB + 512
@@ -337,6 +353,7 @@ def main():
             inspect_gpt(args, image, 256*MIB, cluster)
             check_preserved(image, 256*MIB, segments)
         check_uefi_layouts(args, root)
+        check_esp_layouts(args, root)
     print(f"{runs} native GPT image cases passed, including FAT32 integration and UEFI:NTFS layouts; disposable files only.")
 
 
