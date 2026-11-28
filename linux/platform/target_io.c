@@ -46,7 +46,7 @@ int InspectWritableTarget(int fd, uint64_t device, WRITABLE_TARGET* target)
 	return 0;
 }
 
-int DropTargetCache(int fd)
+int DropTargetCache(int fd, uint64_t offset, uint64_t length)
 {
 	struct stat info;
 
@@ -56,7 +56,10 @@ int DropTargetCache(int fd)
 		return ioctl(fd, BLKFLSBUF, 0) == 0 ? 0 : errno;
 	if (!S_ISREG(info.st_mode))
 		return ENOTSUP;
-	return posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED);
+	const bool addressable = offset <= INT64_MAX && length <= INT64_MAX - offset;
+	if (!addressable)
+		return EOVERFLOW;
+	return posix_fadvise(fd, (off_t)offset, (off_t)length, POSIX_FADV_DONTNEED);
 }
 
 int ReadExactlyAt(int fd, void* buffer, size_t size, uint64_t offset, target_cancelled_t cancelled)

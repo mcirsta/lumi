@@ -97,7 +97,7 @@ static int ZeroTarget(int fd, uint64_t device, uint64_t capacity, uint64_t base,
     }
     if (error == 0) error = result->sync_error;
     if (error == 0) error = CheckZeroTarget(fd, device, capacity, &initial);
-    if (error == 0) error = DropTargetCache(fd);
+    if (error == 0) error = DropTargetCache(fd, base, size);
     if (error == 0) {
         result->phase = RAW_WRITE_VERIFY;
         ZeroProgress(format, RAW_WRITE_VERIFY, 0, size, 1);

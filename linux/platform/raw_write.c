@@ -187,7 +187,7 @@ static int WriteImage(const IMAGE_FILE_SOURCE* source, const char* source_path,
 	if (error == 0)
 		error = CheckImageFileSource(source, source_path);
 	if (error == 0)
-		error = DropTargetCache(target_fd);
+		error = DropTargetCache(target_fd, offset, (uint64_t)source->info.st_size);
 	if (error == 0) {
 		result->phase = RAW_WRITE_VERIFY;
 		_UpdateProgressWithInfo(RAW_WRITE_VERIFY, 0, 0, (uint64_t)source->info.st_size, 1);

@@ -25,9 +25,10 @@ int CheckEmptyTargetDirectory(int fd);
 /* Call after a successful fsync() and before a readback pass, so the pass reads
  * the medium rather than the page cache that still holds the written data.
  * Windows physical-drive I/O is unbuffered; buffered Linux block I/O is not.
- * Block devices use BLKFLSBUF, as e2fsprogs does; regular files drop their clean
- * pages with POSIX_FADV_DONTNEED. Returns 0 or errno; on error, do not verify. */
-int DropTargetCache(int fd);
+ * Block devices use BLKFLSBUF, as e2fsprogs does; regular files drop the clean
+ * pages of the range to be verified with POSIX_FADV_DONTNEED. Returns 0 or
+ * errno; on error, do not verify. */
+int DropTargetCache(int fd, uint64_t offset, uint64_t length);
 
 /* Returns nonzero when the current operation is cancelled. */
 typedef int (*target_cancelled_t)(void);

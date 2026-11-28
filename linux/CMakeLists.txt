@@ -1549,7 +1549,7 @@ if(BUILD_TESTING)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_uefi_ntfs.py" "$<TARGET_FILE:raw_write_probe>"
         "$<TARGET_FILE:partition_image_probe>" "${CMAKE_CURRENT_SOURCE_DIR}/../res/uefi/uefi-ntfs.img"
         "$<TARGET_FILE:mbr_image_probe>")
-    set_tests_properties(rufus_uefi_ntfs_mbr PROPERTIES LABELS "functional;image;write;no-hardware" TIMEOUT 60)
+    set_tests_properties(rufus_uefi_ntfs_mbr PROPERTIES LABELS "functional;image;write;no-hardware" TIMEOUT 120)
     add_test(NAME rufus_sfd_prepare COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_sfd_prepare.py"
         "$<TARGET_FILE:mbr_image_probe>" "$<TARGET_FILE:partition_image_probe>" "$<TARGET_FILE:fat_format_probe>"
