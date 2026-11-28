@@ -46,6 +46,19 @@ int InspectWritableTarget(int fd, uint64_t device, WRITABLE_TARGET* target)
 	return 0;
 }
 
+int DropTargetCache(int fd)
+{
+	struct stat info;
+
+	if (fstat(fd, &info) != 0)
+		return errno;
+	if (S_ISBLK(info.st_mode))
+		return ioctl(fd, BLKFLSBUF, 0) == 0 ? 0 : errno;
+	if (!S_ISREG(info.st_mode))
+		return ENOTSUP;
+	return posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED);
+}
+
 int CheckEmptyTargetDirectory(int root)
 {
 	int fd = openat(root, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC);

@@ -534,7 +534,7 @@ private slots:
         else
             putWinPe(QStringLiteral("i386"), sif);
         const bool smallLoader = family == QStringLiteral("small-loader");
-        if (smallLoader) put(tree + QStringLiteral("/i386/setupldr.bin"), QByteArray(33, 'x'));
+        if (smallLoader) put(tree + QStringLiteral("/i386/setupldr.bin"), QByteArray(64, 'x'));
         if (minint) put(tree + QStringLiteral("/TXTSETUP.SIF"), "existing unused root SIF");
         if (family == QStringLiteral("mixed-case"))
         {
@@ -565,7 +565,7 @@ private slots:
             ? QByteArray("[SetupData]\r\nOsLoadOptions=/minint\r\n") : sif;
         const quint64 sifBytes = minint ? 0 : quint64(copiedSif.size())
             + sizeof("SetupSourceDevice = \"\\device\\harddisk1\\partition1\"\r\n") - 1;
-        QCOMPARE(result.tree.required_bytes - result.tree.bytes_written, quint64((smallLoader ? 33 : 9000) + 8) + sifBytes);
+        QCOMPARE(result.tree.required_bytes - result.tree.bytes_written, quint64((smallLoader ? 64 : 9000) + 8) + sifBytes);
         QVERIFY(!rufus::IsWindowsBiosImage(result.analysis, result.windows, true));
         QVERIFY(rufus::IsLegacyWinPeImage(result.analysis));
         QVERIFY(rufus::IsWindowsBiosImage(result.analysis, result.windows, true, true));
@@ -1731,7 +1731,7 @@ private slots:
         if (change == QStringLiteral("partial-minint-only")) sif = "[SetupData]\r\nOsLoadOptions=/minint\r\n";
         putWinPe(QStringLiteral("i386"), sif);
         if (change == QStringLiteral("partial")) QVERIFY(QFile::remove(tree + QStringLiteral("/i386/setupldr.bin")));
-        if (change == QStringLiteral("short-loader")) put(tree + QStringLiteral("/i386/setupldr.bin"), QByteArray(32, 'x'));
+        if (change == QStringLiteral("short-loader")) put(tree + QStringLiteral("/i386/setupldr.bin"), QByteArray(63, 'x'));
         if (change == QStringLiteral("large-loader")) put(tree + QStringLiteral("/i386/setupldr.bin"), QByteArray(8 * 1024 * 1024 + 1, 'x'));
         if (change == QStringLiteral("empty-detector")) put(tree + QStringLiteral("/i386/ntdetect.com"), QByteArray());
         if (change == QStringLiteral("duplicate-loader")) put(tree + QStringLiteral("/i386/SETUPLDR.BIN"), QByteArray(9000, 'y'));

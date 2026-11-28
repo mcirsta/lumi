@@ -10,7 +10,7 @@
 #include <string.h>
 #include <unistd.h>
 
-static int active, cancelled, source_fd, target_fd, reads, writes, syncs, synced;
+static int active, cancelled, source_fd, target_fd, reads, writes, syncs, synced, drops;
 static const char* fault;
 static const char* source_path;
 static IMAGE_FILE_SOURCE source = { .fd = -1 };
@@ -76,7 +76,8 @@ ssize_t WrappedRead(int fd, void* buffer, size_t size, off_t offset)
 	if (strcmp(fault, "early-eof") == 0 && result.bytes_written != 0)
 		return 0;
 	if (fd == target_fd && result.phase == RAW_WRITE_VERIFY) {
-		if (!synced)
+		// Verification must read the medium: sync, then drop the cached pages.
+		if (!synced || drops == 0)
 			abort();
 		if (strcmp(fault, "verify-fail") == 0) {
 			errno = EIO;
@@ -169,6 +170,26 @@ int __wrap_fsync(int fd)
 	return error;
 }
 
+#if defined(__GLIBC__) && defined(__USE_FILE_OFFSET64)
+#define WrappedAdvise __wrap_posix_fadvise64
+#define RealAdvise __real_posix_fadvise64
+#else
+#define WrappedAdvise __wrap_posix_fadvise
+#define RealAdvise __real_posix_fadvise
+#endif
+int RealAdvise(int, off_t, off_t, int);
+int WrappedAdvise(int fd, off_t offset, off_t length, int advice)
+{
+	if (!active)
+		return RealAdvise(fd, offset, length, advice);
+	if (fd != target_fd || !synced || result.bytes_verified != 0 || advice != POSIX_FADV_DONTNEED)
+		abort();
+	if (strcmp(fault, "drop-fail") == 0)
+		return EIO;
+	drops++;
+	return RealAdvise(fd, offset, length, advice);
+}
+
 static int DescriptorCount(void)
 {
 	DIR* directory = opendir("/proc/self/fd");
@@ -250,9 +271,9 @@ int main(int argc, char** argv)
 	if (strcmp(fault, "fifo") != 0 && lseek(target_fd, 0, SEEK_CUR) != TARGET_POSITION)
 		abort();
 	printf("{\"error\":%d,\"phase\":%d,\"written\":%llu,\"verified\":%llu,"
-		"\"sync_error\":%d,\"syncs\":%d}\n", error, result.phase,
+		"\"sync_error\":%d,\"syncs\":%d,\"drops\":%d}\n", error, result.phase,
 		(unsigned long long)result.bytes_written, (unsigned long long)result.bytes_verified,
-		result.sync_error, syncs);
+		result.sync_error, syncs, drops);
 	CloseImageFileSource(&source);
 	if (close(target_fd) != 0 || DescriptorCount() != before)
 		abort();

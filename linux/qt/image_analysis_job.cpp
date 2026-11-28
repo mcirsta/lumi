@@ -63,6 +63,36 @@ struct ImageSourceScope
     }
 };
 
+// Rufus 4.16 keeps the scan's extension mask for reads that follow the scan, so
+// Rock Ridge paths recorded by the Joliet-free scan resolve where Joliet names
+// differ in case. Extraction keeps the source's own extraction-mask view.
+struct ScanMaskView
+{
+    ISO_ANALYSIS_SOURCE value = {};
+    iso9660_t* opened = nullptr;
+    ScanMaskView(const ISO_ANALYSIS_SOURCE& source, const char* path,
+        const ISO_ANALYSIS_OPTIONS& options, const RUFUS_IMG_REPORT& report)
+        : value(source)
+    {
+        if (source.iso == nullptr)
+            return;
+        const iso_extension_mask_t scanMask = GetIsoExtensionMask(options.enable_joliet, options.enable_rockridge, true, nullptr);
+        const iso_extension_mask_t extractMask = GetIsoExtensionMask(options.enable_joliet, options.enable_rockridge, false, &report);
+        if (scanMask == extractMask)
+            return;
+        opened = iso9660_open_ext(path, scanMask);
+        if (opened != nullptr)
+            value.iso = opened;
+    }
+    ~ScanMaskView()
+    {
+        if (opened != nullptr)
+            iso9660_close(opened);
+    }
+    ScanMaskView(const ScanMaskView&) = delete;
+    ScanMaskView& operator=(const ScanMaskView&) = delete;
+};
+
 void logCdio(cdio_log_level_t level, const char* message)
 {
     (void)level;
@@ -262,12 +292,13 @@ void ImageAnalysisJob::execute()
                                                      &result.analysis, &source.value);
             if (result.status == ISO_SCAN_OK || result.status == ISO_SCAN_PARTIAL)
             {
-                result.status = ScanWindowsImage(&source.value, &result.analysis, &result.windows);
+                const ScanMaskView scanView(source.value, path.constData(), options, result.analysis.report);
+                result.status = ScanWindowsImage(&scanView.value, &result.analysis, &result.windows);
                 if (result.status == ISO_SCAN_OK || result.status == ISO_SCAN_PARTIAL) {
                     SecureBootPolicy policy = policy_;
                     const int policyError = policy.dbx.isEmpty() ? LoadBundledSecureBootPolicy(policy) : 0;
                     if (policyError == 0)
-                        result.status = ScanIsoSecureBoot(source.value, result.analysis, policy, expertMode_);
+                        result.status = ScanIsoSecureBoot(scanView.value, result.analysis, policy, expertMode_);
                     else
                         uprintf("  Warning: Could not load the bundled Secure Boot policy.");
                 }

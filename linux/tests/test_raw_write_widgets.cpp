@@ -207,6 +207,12 @@ extern "C" int __wrap_ioctl(int fd, unsigned long request, ...)
             *static_cast<int*>(value) = nativeReadOnly;
         else if (request == BLKSSZGET || request == BLKPBSZGET)
             *static_cast<int*>(value) = nativeSector;
+        else if (request == BLKFLSBUF)
+        {
+            // A fixture block device drops its backing file's cached pages instead.
+            const int dropped = posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED);
+            if (dropped != 0) { errno = dropped; return -1; }
+        }
         else
             qFatal("Unexpected fixture ioctl");
         return 0;

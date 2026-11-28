@@ -20,6 +20,12 @@ int InspectWritableTarget(int fd, uint64_t device, WRITABLE_TARGET* target);
 /* Reopen a borrowed directory for enumeration without changing its position.
  * Returns ENOTEMPTY for any entry other than dot/dot-dot; propagates I/O errors. */
 int CheckEmptyTargetDirectory(int fd);
+/* Call after a successful fsync() and before a readback pass, so the pass reads
+ * the medium rather than the page cache that still holds the written data.
+ * Windows physical-drive I/O is unbuffered; buffered Linux block I/O is not.
+ * Block devices use BLKFLSBUF, as e2fsprogs does; regular files drop their clean
+ * pages with POSIX_FADV_DONTNEED. Returns 0 or errno; on error, do not verify. */
+int DropTargetCache(int fd);
 #ifdef __cplusplus
 }
 #endif

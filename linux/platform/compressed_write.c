@@ -595,6 +595,8 @@ static int WriteCompressedImage(const IMAGE_FILE_SOURCE* source, const char* sou
 		error = CheckFrozenSource(source, source_path, plan);
 	if (error == 0)
 		error = CheckCompressedTarget(source, target_fd, plan, device, capacity, &initial);
+	if (error == 0)
+		error = DropTargetCache(target_fd);
 	if (error == 0) {
 		result->phase = RAW_WRITE_VERIFY;
 		_UpdateProgressWithInfo(RAW_WRITE_VERIFY, 0, 0, progress_bytes, 1);

@@ -77,7 +77,14 @@ separately built certificate subject in `tests/secure_boot_fixture.h`. The OpenS
   validation unsaved between sessions (upstream `a66c5ad7` now saves it).
 - Downloaded boot-file TOCTOU (GHSA-hhx4-pjqh-499x): Linux caches verified bytes
   without their signature and does not re-verify them on reuse.
-- Secure Boot inspection opens the ISO with the extraction mask, so a path recorded
-  by the Joliet-free scan can miss when Joliet names differ in case.
-- WinPE loader minimum: Linux rejects 32 bytes or fewer; upstream now rejects
-  fewer than 64.
+
+## Follow-up fixes
+
+- Windows metadata and Secure Boot inspection read through a view opened with
+  the scan's extension mask (`qt/image_analysis_job.cpp`), as 4.16 reads every
+  post-scan file; extraction keeps its own extraction-mask view.
+- WinPE loaders smaller than 64 bytes are refused, as in 4.16 `SetupWinPE`.
+- Raw, compressed and zero-write verification call `DropTargetCache()` after the
+  final sync, so the readback compares the medium rather than the page cache.
+  Windows physical-drive handles are unbuffered; buffered Linux block I/O is not.
+  Bad-block testing already used a separate `O_DIRECT` descriptor.

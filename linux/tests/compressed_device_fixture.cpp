@@ -164,6 +164,12 @@ extern "C" int __wrap_ioctl(int fd, unsigned long request, ...)
         *static_cast<int*>(value) = int(sectorSize()) + (synced && mode("sector-change") ? int(sectorSize()) : 0);
     else if (request == BLKROGET)
         *static_cast<int*>(value) = mode("readonly") || (synced && mode("readonly-change"));
+    else if (request == BLKFLSBUF)
+    {
+        // A fixture block device drops its backing file's cached pages instead.
+        const int dropped = posix_fadvise(fd, 0, 0, POSIX_FADV_DONTNEED);
+        if (dropped != 0) { errno = dropped; return -1; }
+    }
     else
         qFatal("Unexpected ioctl in compressed raw job");
     return 0;

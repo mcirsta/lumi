@@ -23,6 +23,8 @@ def run(probe, source, target, fault="none", replacement=None):
     assert process.returncode == 0, (command, process.returncode, process.stderr)
     report = json.loads(process.stdout)
     assert (report["phase"] == DONE) == (report["error"] == 0), report
+    # Verification follows one cache drop, so it reads the medium, not written pages.
+    assert report["error"] != 0 or report["drops"] == 1, report
     return report
 
 
@@ -65,6 +67,7 @@ def check_failures(probe, root):
              ("sync-fail", errno.EIO, SYNC, len(data)),
              ("double-fail", errno.ENOSPC, COPY, 4096),
              ("sync-cancel", errno.ECANCELED, SYNC, len(data)),
+             ("drop-fail", errno.EIO, SYNC, len(data)),
              ("verify-fail", errno.EIO, VERIFY, len(data)),
              ("verify-cancel", errno.ECANCELED, VERIFY, len(data)),
              ("corrupt", errno.EBADMSG, VERIFY, len(data)),
@@ -78,6 +81,7 @@ def check_failures(probe, root):
         assert report["syncs"] == int(written != 0), (fault, report)
         assert report["sync_error"] == (errno.EIO if fault in ("sync-fail", "double-fail") else 0), report
         assert report["verified"] == (MIB if fault == "verify-cancel" else 0), report
+        assert report["drops"] == int(phase == VERIFY), (fault, report)
         expected = bytearray(data[:written] + original_target[written:])
         if fault == "corrupt":
             expected[23] ^= 1

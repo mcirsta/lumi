@@ -812,7 +812,8 @@ if(BUILD_TESTING)
     target_compile_definitions(raw_write_probe PRIVATE _GNU_SOURCE _FILE_OFFSET_BITS=64)
     target_compile_options(raw_write_probe PRIVATE -Wall -Wextra -Wpedantic)
     target_link_options(raw_write_probe PRIVATE -Wl,--wrap=pread -Wl,--wrap=pread64
-        -Wl,--wrap=pwrite -Wl,--wrap=pwrite64 -Wl,--wrap=fsync)
+        -Wl,--wrap=pwrite -Wl,--wrap=pwrite64 -Wl,--wrap=fsync -Wl,--wrap=posix_fadvise
+        -Wl,--wrap=posix_fadvise64)
     target_link_libraries(raw_write_probe PRIVATE rufus_uefi_ntfs)
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
     find_program(RUFUS_OPENSSL_EXECUTABLE NAMES openssl REQUIRED)
