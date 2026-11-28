@@ -172,8 +172,8 @@ void DownloadProvider::downloaded(HttpDownloadResult result)
                 const auto sku=value.toObject(); const QString name=sku.value("Language").toString(),display=sku.value("LocalizedLanguage").toString(),id=idValue(sku.value("Id"));
                 if (!textValue(name) || !textValue(display) || id.isEmpty()) { fail(EBADMSG); return; }
                 int index=0; while (index<languages_.size() && languages_[index].name!=name) ++index;
-                if (index==languages_.size()) languages_.append({name,display,{}});
-                languages_[index].entries.append({session_,id});
+                if (index==languages_.size()) languages_.append(DownloadLanguage{name,display,{}});
+                languages_[index].entries.append(DownloadLanguageEntry{session_,id});
             }
             if (++session_<editions_.size()) nextSession();
             else { active_=false; stage_=Stage::Idle; emit languagesReady(); }

@@ -54,9 +54,13 @@ inline X509* certificate(EVP_PKEY* key, const char* name, X509* issuer, EVP_PKEY
     X509_set_version(value, 2); ASN1_INTEGER_set(X509_get_serialNumber(value), issuer ? 2 : 1);
     X509_gmtime_adj(X509_getm_notBefore(value), -86400); X509_gmtime_adj(X509_getm_notAfter(value), 86400);
     X509_set_pubkey(value, key);
-    X509_NAME* subject = X509_get_subject_name(value);
+    // OpenSSL 4 returns a const subject; set a separately built name instead.
+    X509_NAME* subject = X509_NAME_new();
+    if (!subject) { X509_free(value); return nullptr; }
     X509_NAME_add_entry_by_txt(subject, "CN", MBSTRING_ASC, reinterpret_cast<const unsigned char*>(name), -1, -1, 0);
+    X509_set_subject_name(value, subject);
     X509_set_issuer_name(value, issuer ? X509_get_subject_name(issuer) : subject);
+    X509_NAME_free(subject);
     X509_EXTENSION* extension = X509V3_EXT_conf_nid(nullptr, nullptr, NID_basic_constraints,
         const_cast<char*>(issuer ? "critical,CA:FALSE" : "critical,CA:TRUE"));
     if (!extension || X509_add_ext(value, extension, -1) != 1 || X509_sign(value, issuerKey ? issuerKey : key, EVP_sha256()) <= 0) {
