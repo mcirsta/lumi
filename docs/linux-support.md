@@ -31,10 +31,12 @@ Reuse of the original Rufus translations is qualified across all 38 languages.
 Linux-specific messages without an equivalent catalog entry remain English;
 full new translations are a follow-up. See the [localization guide](linux-localization.md).
 
-Native x86-64 packages are prepared for Arch/CachyOS, Debian 13 and Fedora 44,
-with a separate AUR recipe building from the GitHub source tag. Debian/Fedora
-fresh install, package-release upgrade and removal are qualified in isolated
-containers; no historical published Linux package existed for an application-version
+Releases ship an Arch/CachyOS x86-64 package and a generic install archive, with
+a separate AUR recipe building from the GitHub source tag. Debian 13, Ubuntu 26.04
+and Fedora 44 package recipes are provided for distribution maintainers but not
+released. Debian/Fedora fresh install, package-release upgrade and removal were
+qualified in isolated containers for preview 48; Ubuntu has not been built. No
+historical published Linux package existed for an application-version
 migration check. The generic archive requires compatible system libraries.
 See [packaging](../linux/packaging/README.md) and [release evidence](linux-release-evidence.md).
 

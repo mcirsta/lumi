@@ -7,9 +7,10 @@ validates the staged install, then writes into <work>/assets:
 
   lumi-usb-<version>-x86_64.tar.gz            generic install tree (CPack)
   lumi-usb-<pkgver>-1-x86_64.pkg.tar.zst      Arch/CachyOS package (makepkg)
-  lumi-usb_<debver>-1_amd64.deb               Debian 13 package (podman)
-  lumi-usb-<rpmver>.x86_64.rpm                Fedora 44 package (podman)
   lumi-preview.<n>-notes.md, SHA256SUMS
+
+Releases do not ship Debian, Ubuntu or Fedora packages; their recipes
+(Containerfile.*, CPack DEB/RPM) are for distribution maintainers or hosted CI.
 
 The update checker only recognises the archive and Arch package names above.
 Nothing is published unless --publish-draft is given, and then only as a
@@ -25,11 +26,8 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PACKAGING = ROOT / "linux" / "packaging"
 REPOSITORY = "mcirsta/lumi"
 LIBEXEC = "lib/lumi-usb"
-# Debian and Fedora builds use the distributions pinned by these images.
-NATIVE_FAMILIES = {"debian": "DEB", "fedora": "RPM"}
 
 
 def run(command, **options):
@@ -103,26 +101,6 @@ def build_host(args, work, assets):
     return build
 
 
-def build_native(args, work, assets, family, generator):
-    image = f"lumi-usb-build-{family}"
-    run(["podman", "build", "-t", image, "-f", PACKAGING / f"Containerfile.{family}", PACKAGING])
-    out = work / f"native-{family}"
-    shutil.rmtree(out, ignore_errors=True)
-    out.mkdir()
-    definitions = cmake_definitions("/deps/wimlib", "/deps/syslinux6", "/deps/syslinux4")
-    parallel = f"--parallel {args.jobs}" if args.jobs else ""
-    script = (f"cmake -S /src/linux -B /tmp/build {' '.join(definitions)} && "
-              f"cmake --build /tmp/build {parallel} && "
-              f"cpack --config /tmp/build/CPackConfig.cmake -G {generator} -B /out")
-    run(["podman", "run", "--rm",
-         "-v", f"{ROOT}:/src:ro", "-v", f"{args.wimlib}:/deps/wimlib:ro",
-         "-v", f"{args.syslinux6}:/deps/syslinux6:ro", "-v", f"{args.syslinux4}:/deps/syslinux4:ro",
-         "-v", f"{out}:/out:Z", image, "sh", "-c", script])
-    for package in list(out.glob("*.deb")) + list(out.glob("*.rpm")):
-        # GitHub release names replace the Debian version's tilde with a period.
-        shutil.copy(package, assets / package.name.replace("~", "."))
-
-
 def write_checksums(assets):
     lines = []
     for asset in sorted(assets.iterdir()):
@@ -139,7 +117,6 @@ def main():
     parser.add_argument("--syslinux4", type=pathlib.Path, required=True, help="Syslinux 4.07 source tree")
     parser.add_argument("--work", type=pathlib.Path, default=ROOT.parent / "build" / "lumi-release")
     parser.add_argument("--jobs", type=int, help="build parallelism (default: Ninja's choice)")
-    parser.add_argument("--skip-native", action="store_true", help="skip the Debian and Fedora containers")
     parser.add_argument("--publish-draft", action="store_true", help="create a draft GitHub prerelease")
     parser.add_argument("--allow-dirty", action="store_true", help="build with uncommitted changes (never publishes)")
     args = parser.parse_args()
@@ -161,9 +138,6 @@ def main():
     version, built_revision = read_versions(build)
     if built_revision != revision:
         sys.exit(f"The build reports preview {built_revision}, not {revision}.")
-    if not args.skip_native:
-        for family, generator in NATIVE_FAMILIES.items():
-            build_native(args, work, assets, family, generator)
     notes = assets / f"{tag}-notes.md"
     shutil.copy(build / "RELEASE.md", notes)
     write_checksums(assets)

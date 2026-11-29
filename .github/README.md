@@ -16,12 +16,15 @@ today.
 Download the latest preview from the [releases page](https://github.com/mcirsta/lumi/releases).
 Each release provides:
 
-- `lumi-usb` packages for Arch/CachyOS, Debian and Fedora
-- a generic install archive
-- an AUR recipe
+- a `lumi-usb` package for Arch/CachyOS
+- a generic install archive for packagers
 
-Install the package with your distribution's package manager, then start `lumi`
-from the application menu or a terminal. Lumi never runs as root: it asks for
+An AUR recipe follows each release. Debian, Ubuntu and Fedora packages are not
+provided; the [packaging guide](/linux/packaging/README.md#debian-ubuntu-and-fedora-native-packages)
+has build recipes for distribution maintainers.
+
+Install the package with your package manager, then start `lumi` from the
+application menu or a terminal. Lumi never runs as root: it asks for
 authorization through polkit only when it writes a drive.
 
 ## Build

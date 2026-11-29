@@ -130,8 +130,8 @@ Building either package does not install it on the host.
 
 `packaging/release.py` runs the steps in this guide for a release: it builds and
 validates the `/usr` Release tree, then writes the CPack archive, the Arch
-package, the Debian and Fedora packages (built in the pinned containers with
-podman), the release notes and `SHA256SUMS` into one directory. It requires a
+package, the release notes and `SHA256SUMS` into one directory. Releases do not
+ship Debian, Ubuntu or Fedora packages; see the next section. It requires a
 clean `master` that matches `origin/master` and a new `lumi-preview.<n>` tag.
 With `--publish-draft` it also creates a draft GitHub prerelease for review;
 publishing the draft and the AUR recipe remain manual steps.
@@ -141,19 +141,22 @@ python3 linux/packaging/release.py --wimlib /path/to/wimlib-1.14.5 \
   --syslinux6 /path/to/syslinux-6.04-pre1 --syslinux4 /path/to/syslinux-4.07
 ```
 
-## Debian and Fedora native packages
+## Debian, Ubuntu and Fedora native packages
 
-Build separately in the intended distribution. The Arch/CachyOS binary and its
+These recipes are for distribution maintainers or a hosted build service; Lumi
+releases do not include Debian, Ubuntu or Fedora packages, and the project does
+not build or test them locally. Build separately in the intended distribution. The Arch/CachyOS binary and its
 system-dependent generic archive do not establish Debian/Fedora compatibility.
-The pinned `Containerfile.debian` and `Containerfile.fedora` describe the native
-build dependencies for Debian 13 and Fedora 44 on x86-64. Verified wimlib and
+The pinned `Containerfile.debian`, `Containerfile.ubuntu` and `Containerfile.fedora`
+describe the native build dependencies for Debian 13, Ubuntu 26.04 LTS and
+Fedora 44 on x86-64. The Ubuntu recipe has not been built yet. Verified wimlib and
 Syslinux source trees are supplied separately, as in the build command above;
 CMake does not download sources. Use separate output directories for each host.
 
 After configuring and building the matching `/usr` Release build:
 
 ```sh
-# Inside the Debian build environment:
+# Inside the Debian or Ubuntu build environment:
 cpack --config build/linux-package/CPackConfig.cmake -G DEB -B build/releases
 
 # Inside the Fedora build environment:
@@ -166,8 +169,8 @@ guides. Declared service dependencies cover UDisks2 and polkit; filesystem tools
 remain optional per the runtime table below. Debian names its polkit components
 `polkitd` and `pkexec`. Qt platform plugins are required for a desktop launch.
 The package version sorts preview builds below the corresponding stable release:
-Debian uses `4.15.2404~preview49-1`; RPM uses
-`4.15.2404-0.preview49.1`. The application's displayed version is identical on
+Debian uses `4.17.2447~preview50-1`; RPM uses
+`4.17.2447-0.preview50.1`. The application's displayed version is identical on
 all distributions.
 
 GitHub release filenames replace the Debian version's tilde with a period; the
@@ -176,7 +179,7 @@ package's internal version retains the tilde shown above.
 Install with the distribution's package manager so it resolves dependencies:
 
 ```sh
-# Debian 13:
+# Debian 13 or Ubuntu 26.04:
 sudo apt install ./lumi-usb_<version>-1_amd64.deb
 
 # Fedora 44:
