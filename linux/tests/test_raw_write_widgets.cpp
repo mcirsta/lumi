@@ -746,7 +746,7 @@ private slots:
     {
         chooseEsp_ = false;
         ResetTestNativeDisks();
-        QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Rufus"), QStringLiteral("Linux")).clear();
+        QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Lumi"), QStringLiteral("Lumi")).clear();
         helperStarts = 0;
         expectedGrubCore.clear();
         syslinuxToolChecks = 0;
@@ -2319,7 +2319,7 @@ private slots:
         if (!rufusMbr)
         {
             QTest::keyClick(window_.get(), Qt::Key_A, Qt::AltModifier);
-            QCOMPARE(window_->statusBar()->currentMessage(), QStringLiteral("Use Rufus MBR disabled"));
+            QCOMPARE(window_->statusBar()->currentMessage(), QStringLiteral("Use Lumi MBR disabled"));
         }
         QCOMPARE(controller_->windowsRufusMbr(), rufusMbr);
         rufus::SelectionController nextSession;

@@ -61,14 +61,14 @@ int main(int argc, char** argv)
     caller = true;
     if (udfIndexing) {
         QString problem;
-        require(rufus::ConfigureApplicationStorage(QStringLiteral("/run/caller-home/rufus-linux"), true, problem) == 0,
+        require(rufus::ConfigureApplicationStorage(QStringLiteral("/run/caller-home/lumi"), true, problem) == 0,
             "private UDF preference storage");
     }
     rufus::SelectionController controller;
     QSignalSpy logs(&controller, &rufus::SelectionController::logMessage);
     controller.writer().setConnection(QDBusConnection::systemBus());
-    controller.writer().setHelper(QStringLiteral("/usr/bin/rufus-prepare-helper"));
-    controller.isoWriter().configure(QDBusConnection::systemBus(), QStringLiteral("/usr/bin/rufus-prepare-helper"),
+    controller.writer().setHelper(QStringLiteral("/usr/bin/lumi-helper"));
+    controller.isoWriter().configure(QDBusConnection::systemBus(), QStringLiteral("/usr/bin/lumi-helper"),
         legacy || isoOptions ? QStringLiteral("/run/caller-home/files") : QString());
     if (deviceOptions) {
         if (device.deviceClass == rufus::DeviceClass::Vmware) controller.toggleVmwareDisks();

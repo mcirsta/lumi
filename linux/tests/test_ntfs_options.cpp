@@ -32,7 +32,7 @@ private slots:
     void initTestCase()
     {
         QVERIFY(directory_.isValid()); QString problem;
-        QCOMPARE(rufus::ConfigureApplicationStorage(directory_.filePath("rufus-linux"), true, problem), 0);
+        QCOMPARE(rufus::ConfigureApplicationStorage(directory_.filePath("lumi"), true, problem), 0);
     }
     void init()
     {

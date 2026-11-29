@@ -8,8 +8,8 @@ void runIsoEspJob(const QDBusConnection& bus, int filesystem, bool persistence)
         QFile::remove(QString::fromLatin1(name));
     rufus::SelectionController controller;
     QObject::connect(&controller, &rufus::SelectionController::logMessage, logMessage);
-    controller.isoWriter().configure(bus, QStringLiteral("/usr/bin/rufus-prepare-helper"));
-    controller.writer().setConnection(bus); controller.writer().setHelper(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    controller.isoWriter().configure(bus, QStringLiteral("/usr/bin/lumi-helper"));
+    controller.writer().setConnection(bus); controller.writer().setHelper(QStringLiteral("/usr/bin/lumi-helper"));
     rufus::MainWindow window(controller);
     controller.setDiscovery({publishDevice(bus, diskBytes, false)}, {}); window.show();
     controller.selectImage(QStringLiteral("/debian.iso"));

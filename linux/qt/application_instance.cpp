@@ -15,12 +15,12 @@ QString runtimeDirectory(const QString& selected)
     if (!selected.isEmpty()) return selected;
     const QString runtime = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
     if (!runtime.isEmpty()) return runtime;
-    return QDir::temp().filePath(QStringLiteral("rufus-%1").arg(getuid()));
+    return QDir::temp().filePath(QStringLiteral("lumi-%1").arg(getuid()));
 }
 }
 
 ApplicationInstance::ApplicationInstance(const QString& directory)
-    : directory_(runtimeDirectory(directory)), lock_(QDir(directory_).filePath(QStringLiteral("rufus-linux.lock")))
+    : directory_(runtimeDirectory(directory)), lock_(QDir(directory_).filePath(QStringLiteral("lumi.lock")))
 {
     // A long-running write must never be treated as stale because of its age.
     // QLockFile still checks whether the owner process has exited.
@@ -45,8 +45,8 @@ bool ApplicationInstance::acquire(int waitTicks, QString& problem)
     }
     if (lock_.tryLock(waitTicks * 100)) return true;
     problem = lock_.error() == QLockFile::LockFailedError
-        ? QStringLiteral("Another Rufus instance is running.")
-        : QStringLiteral("Cannot acquire the Rufus application lock in %1.").arg(directory_);
+        ? QStringLiteral("Another Lumi instance is running.")
+        : QStringLiteral("Cannot acquire the Lumi application lock in %1.").arg(directory_);
     return false;
 }
 }

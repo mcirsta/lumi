@@ -22,7 +22,7 @@ static int startupText(const rufus::StartupOptions& options)
 
 int main(int argc, char* argv[])
 {
-    QCoreApplication::setApplicationName(QStringLiteral("Rufus Linux preview"));
+    QCoreApplication::setApplicationName(QStringLiteral("Lumi"));
     QCoreApplication::setApplicationVersion(QStringLiteral(RUFUS_LINUX_VERSION));
     QStringList arguments;
     for (int index = 0; index < argc; ++index) arguments.append(QString::fromLocal8Bit(argv[index]));
@@ -43,17 +43,17 @@ int main(int argc, char* argv[])
     rufus::ApplicationInstance instance;
     if (!instance.acquire(options.waitTicks, problem)) {
         QTextStream(stderr) << problem << '\n';
-        QMessageBox::critical(nullptr, QStringLiteral("Rufus"), problem); return 1;
+        QMessageBox::critical(nullptr, QStringLiteral("Lumi"), problem); return 1;
     }
     if (rufus::ConfigureApplicationStorage(application.applicationFilePath(), options.portable, problem) != 0) {
         QTextStream(stderr) << problem << '\n';
-        QMessageBox::critical(nullptr, QStringLiteral("Rufus"), problem); return 1;
+        QMessageBox::critical(nullptr, QStringLiteral("Lumi"), problem); return 1;
     }
     if (!rufus::InitializeApplicationLanguage(application.applicationFilePath(), options.locale, problem)) {
         QTextStream(stderr) << problem << '\n';
-        QMessageBox::critical(nullptr, QStringLiteral("Rufus"), problem); return 1;
+        QMessageBox::critical(nullptr, QStringLiteral("Lumi"), problem); return 1;
     }
-    QGuiApplication::setDesktopFileName(QStringLiteral("org.rufus.Rufus"));
+    QGuiApplication::setDesktopFileName(QStringLiteral("io.github.mcirsta.Lumi"));
     rufus::SelectionController controller;
     controller.setStartupFileSystem(options.fileSystem);
     controller.writer().setConnection(QDBusConnection::systemBus());

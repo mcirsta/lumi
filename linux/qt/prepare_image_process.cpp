@@ -450,7 +450,7 @@ bool PrepareImageProcess::openBadBlocksLog()
         problem_ = tr("Cannot create the bad-block test log directory: %1").arg(directory);
         return false;
     }
-    const QString name = QStringLiteral("rufus_%1_XXXXXX.log").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss")));
+    const QString name = QStringLiteral("lumi_%1_XXXXXX.log").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss")));
     badBlocksLog_ = std::make_unique<QTemporaryFile>(QDir(directory).filePath(name));
     badBlocksLog_->setAutoRemove(false);
     if (!badBlocksLog_->open())

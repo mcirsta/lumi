@@ -104,7 +104,7 @@ def main():
     parser.add_argument('--fat16', action='store_true')
     args = parser.parse_args()
     cluster = 2048 if args.fat16 else 512
-    with tempfile.TemporaryDirectory(prefix='rufus-prepare-helper-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='lumi-helper-') as temporary:
         root = Path(temporary)
         image, segments = make_image(root, 'native.img', DISK_BYTES, cluster)
         request = request_for(image)

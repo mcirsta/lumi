@@ -21,13 +21,13 @@ DeviceExclusions ConfiguredDeviceExclusions()
         bool valid = false;
         const quint64 number = usb.toULongLong(&valid, usb.startsWith(QStringLiteral("0x"), Qt::CaseInsensitive) ? 16 : 10);
         if (!usb.isEmpty() && (!valid || number > std::numeric_limits<quint32>::max()))
-            qWarning().noquote() << "Ignoring malformed Rufus setting:" << usbKey;
+            qWarning().noquote() << "Ignoring malformed Lumi setting:" << usbKey;
         else if (number != 0) result.usb.append(quint32(number));
         const QString disk = settings.value(diskKey).toString().trimmed();
         if (!disk.isEmpty()) {
             const QUuid uuid(disk);
             const bool decorated = disk.size() == 38 && disk.front() == u'{' && disk.back() == u'}';
-            if (!decorated || uuid.isNull()) qWarning().noquote() << "Ignoring malformed Rufus setting:" << diskKey;
+            if (!decorated || uuid.isNull()) qWarning().noquote() << "Ignoring malformed Lumi setting:" << diskKey;
             else result.disks.append(uuid.toString());
         }
     }

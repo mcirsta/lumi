@@ -2,12 +2,12 @@
 
 The current packaged preview is `4.15.2404-linux-preview.49`. The version is read
 from the upstream Windows resource and combined with the Linux preview revision.
-`rufus-linux --version` and `rufus-linux --help` work without a display server.
+`lumi --version` and `lumi --help` work without a display server.
 Portable INI storage, startup options and automatic/persistent logs are described
 in the [desktop guide](../../docs/linux-desktop-settings.md).
 The About button shows the build version, original GPL license and upstream
 credits. Current supported routes are listed in the installed
-`share/doc/rufus-linux-preview/docs/linux-support.md`.
+`share/doc/lumi/docs/linux-support.md`.
 
 E2fsprogs is a required runtime dependency for libext2fs and persistence formatting.
 UDF data formatting requires optional udftools `mkudffs`; see the
@@ -20,13 +20,13 @@ to private build copies; original upstream sources and boot payloads are
 unchanged. The [warning qualification](../../docs/linux-compiler-warnings.md)
 records the reused 266 local suites, 34 sanitizer suites and their source refs.
 
-The menu entry is **Rufus (Linux preview)**. It starts `rufus-linux` as the
+The menu entry is **Lumi**. It starts `lumi` as the
 desktop user. Device creation requests authorization through the session's
 polkit agent after confirmation; the GUI does not run as root. The same
 authorized helper handles the entire ISO creation job and its cleanup.
 
 The desktop entry, Qt desktop identity and installed icon name use
-`org.rufus.Rufus`. The menu icons are unchanged upstream PNGs; the window keeps
+`io.github.mcirsta.Lumi`. The menu icons are unchanged upstream PNGs; the window keeps
 the existing embedded Rufus icon. The launcher opens the ordinary selection
 window. Image-file associations are not registered: use SELECT to load an image.
 
@@ -42,14 +42,14 @@ From the repository root, with new output directories:
 ```sh
 cmake -S linux -B build/linux-package -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
-  -DCMAKE_INSTALL_LIBEXECDIR=lib/rufus-linux-preview \
+  -DCMAKE_INSTALL_LIBEXECDIR=lib/lumi \
   -DBUILD_TESTING=OFF \
   -DRUFUS_WIMLIB_UPSTREAM=/path/to/wimlib-1.14.5 \
   -DRUFUS_SYSLINUX_UPSTREAM=/path/to/syslinux-6.04-pre1 \
   -DRUFUS_SYSLINUX4_UPSTREAM=/path/to/syslinux-4.07
 cmake --build build/linux-package
 DESTDIR="$PWD/package-root" cmake --install build/linux-package
-desktop-file-validate package-root/usr/share/applications/org.rufus.Rufus.desktop
+desktop-file-validate package-root/usr/share/applications/io.github.mcirsta.Lumi.desktop
 ```
 
 Ninja chooses its default parallelism. `desktop-file-validate` comes from
@@ -65,22 +65,22 @@ For the prefix and helper directory above, the staged payload is:
 
 | Installed path | Purpose |
 | --- | --- |
-| `/usr/bin/rufus-linux` | Unprivileged Qt Widgets application |
-| `/usr/lib/rufus-linux-preview/rufus-prepare-helper` | Whole-job helper, invoked by pkexec |
-| `/usr/share/polkit-1/actions/org.rufus.PrepareDevice.policy` | One uncached administrator authorization per helper job |
-| `/usr/share/applications/org.rufus.Rufus.desktop` | Menu launcher |
-| `/usr/share/icons/hicolor/SIZExSIZE/apps/org.rufus.Rufus.png` | Original icons at 16, 24, 32, 48, 64, 128, 256 and 512 pixels |
-| `/usr/lib/rufus-linux-preview/rufus-syslinux` | Optional qualified native Syslinux 6.04-pre1 installer |
-| `/usr/lib/rufus-linux-preview/rufus-syslinux4` | Optional qualified native Syslinux 4.07 installer |
-| `/usr/lib/rufus-linux-preview/rufus-extlinux` | Optional native Syslinux 6.04-pre1 provider for NTFS |
-| `/usr/share/licenses/rufus-linux-preview/LICENSE.txt` | Original GPL v3 license |
-| `/usr/share/doc/rufus-linux-preview/` | Supported media, parity backlog and package guide |
+| `/usr/bin/lumi` | Unprivileged Qt Widgets application |
+| `/usr/lib/lumi/lumi-helper` | Whole-job helper, invoked by pkexec |
+| `/usr/share/polkit-1/actions/io.github.mcirsta.Lumi.policy` | One uncached administrator authorization per helper job |
+| `/usr/share/applications/io.github.mcirsta.Lumi.desktop` | Menu launcher |
+| `/usr/share/icons/hicolor/SIZExSIZE/apps/io.github.mcirsta.Lumi.png` | Original icons at 16, 24, 32, 48, 64, 128, 256 and 512 pixels |
+| `/usr/lib/lumi/rufus-syslinux` | Optional qualified native Syslinux 6.04-pre1 installer |
+| `/usr/lib/lumi/rufus-syslinux4` | Optional qualified native Syslinux 4.07 installer |
+| `/usr/lib/lumi/rufus-extlinux` | Optional native Syslinux 6.04-pre1 provider for NTFS |
+| `/usr/share/licenses/lumi/LICENSE.txt` | Original GPL v3 license |
+| `/usr/share/doc/lumi/` | Supported media, parity backlog and package guide |
 | `/usr/share/licenses/rufus-syslinux/`, `/usr/share/licenses/rufus-syslinux4/` | Selected installers' upstream licenses and provenance |
 
 Configure the intended prefix and any GNUInstallDirs overrides **before**
 building. GUI/helper/installer locations and the policy's executable annotation
 contain configured absolute paths. `cmake --install --prefix` alone cannot
-relocate that runtime. The desktop entry resolves `rufus-linux` through the
+relocate that runtime. The desktop entry resolves `lumi` through the
 desktop session's PATH; its binary directory must be there. Polkit must discover
 the policy in its system actions directory, normally the `/usr` path above.
 
@@ -120,7 +120,7 @@ dependencies and lists filesystem tools as optional dependencies. It requires
 `CMAKE_INSTALL_PREFIX=/usr`, `CMAKE_BUILD_TYPE=Release` and `BUILD_TESTING=OFF`.
 The package includes the GUI, one matching helper/policy pair, selected native
 installers, icons, license and support guide. Install the resulting
-`rufus-linux-preview-*.pkg.tar.zst` using the distribution package manager.
+`lumi-*.pkg.tar.zst` using the distribution package manager.
 Building either package does not install it on the host.
 
 ## Debian and Fedora native packages
@@ -159,10 +159,10 @@ Install with the distribution's package manager so it resolves dependencies:
 
 ```sh
 # Debian 13:
-sudo apt install ./rufus-linux-preview_4.15.2404.preview49-1_amd64.deb
+sudo apt install ./lumi_4.15.2404.preview49-1_amd64.deb
 
 # Fedora 44:
-sudo dnf install ./rufus-linux-preview-4.15.2404-0.preview49.1.x86_64.rpm
+sudo dnf install ./lumi-4.15.2404-0.preview49.1.x86_64.rpm
 ```
 
 These commands are for the user's installed system. Building and staging the
@@ -467,7 +467,7 @@ decodes the temporary output before atomic publication. Cancellation preserves
 an existing backup; full READY waits for sync, descriptor closure and worker exit.
 No new privileged destination writer or external encoder runtime is required.
 The included catalog template retains the Img2Ffu MIT notice in
-`share/licenses/rufus-linux-preview/LICENSE.img2ffu`. See the support guide for
+`share/licenses/lumi/LICENSE.img2ffu`. See the support guide for
 format/geometry limits. ISO filesystem export and remaining capture layouts
 remain in the parity backlog.
 

@@ -108,7 +108,7 @@ StandardError=journal+console
         write(root, 'opt/rufus/' + name, (HERE / name).read_text(), 0o755)
     shutil.copy2(binary, root / 'opt/rufus/test_usb_guest')
     shutil.copy2(binary.parent / 'check_usb_mount', root / 'opt/rufus/check_usb_mount')
-    shutil.copy2(binary.parent / 'rufus-prepare-helper', root / 'opt/rufus/rufus-prepare-helper')
+    shutil.copy2(binary.parent / 'lumi-helper', root / 'opt/rufus/lumi-helper')
 
 
 def bootstrap(base, root, release):
@@ -197,7 +197,7 @@ def main():
     with (base / 'system.raw').open('xb') as file:
         file.truncate(3 * 1024 * 1024 * 1024)
     run(['mkfs.ext4', '-q', '-F', '-d', str(root), str(base / 'system.raw')])
-    for path in [root / 'opt/rufus/test_usb_guest', root / 'opt/rufus/check_usb_mount', root / 'opt/rufus/rufus-prepare-helper',
+    for path in [root / 'opt/rufus/test_usb_guest', root / 'opt/rufus/check_usb_mount', root / 'opt/rufus/lumi-helper',
                  base / 'vmlinuz', base / 'initramfs.cpio', base / 'boot.img', base / 'system.raw']:
         with path.open('rb') as file:
             manifest.append({'file': path.name, 'sha256': hashlib.file_digest(file, 'sha256').hexdigest()})

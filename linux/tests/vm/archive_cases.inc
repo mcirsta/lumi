@@ -8,7 +8,7 @@ void resetArchiveMarkers()
 void runArchiveHelper(const rufus::PrepareImageRequest& request, int expected)
 {
     resetArchiveMarkers();
-    rufus::PrepareImageProcess process(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    rufus::PrepareImageProcess process(QStringLiteral("/usr/bin/lumi-helper"));
     QSignalSpy done(&process, &rufus::PrepareImageProcess::finished);
     QSignalSpy logs(&process, &rufus::PrepareImageProcess::logMessage);
     require(process.start(request), "start archive helper");

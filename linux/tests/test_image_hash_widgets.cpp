@@ -202,7 +202,7 @@ private slots:
     void init()
     {
         applicationFont_ = QApplication::font();
-        QSettings settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Rufus"), QStringLiteral("Linux"));
+        QSettings settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Lumi"), QStringLiteral("Lumi"));
         settings.clear();
         nextFault = HashFault::None;
         holdCleanup = false;

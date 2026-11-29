@@ -2463,7 +2463,7 @@ def main():
         args.binaries.extend([args.build/'syslinux/rufus-syslinux',args.build/'syslinux/rufus-syslinux4',
             args.build/'syslinux/rufus-extlinux',Path('/usr/bin/ntfsinfo'),Path('/usr/bin/mcopy'),Path('/usr/bin/mattrib')])
     if args.legacy_iso:
-        args.binaries.extend([args.build/'test_native_format_qt_guest',args.build/'rufus-prepare-helper',
+        args.binaries.extend([args.build/'test_native_format_qt_guest',args.build/'lumi-helper',
             args.build/'syslinux/rufus-syslinux',args.build/'syslinux/rufus-syslinux4',
             Path('/usr/bin/mcopy'),Path('/usr/bin/mattrib'),Path('/usr/bin/ntfsinfo')])
         for name in ('uefi-handoff.efi', 'wim_fixture'):
@@ -2472,19 +2472,19 @@ def main():
         args.binaries.extend([args.build / "test_device_source_qt_guest", Path('/usr/bin/qemu-nbd'),
             Path('/usr/bin/mkfs.btrfs'), Path('/usr/bin/losetup'), Path('/usr/bin/ln'), Path('/usr/bin/mkdir'), Path('/usr/bin/setpriv')])
     if args.device_options:
-        args.binaries.extend([args.build/"test_native_format_qt_guest", args.build/"rufus-prepare-helper"])
+        args.binaries.extend([args.build/"test_native_format_qt_guest", args.build/"lumi-helper"])
     if args.legacy_boot:
-        args.binaries.extend([args.build/'test_native_format_qt_guest',args.build/'rufus-prepare-helper'])
+        args.binaries.extend([args.build/'test_native_format_qt_guest',args.build/'lumi-helper'])
     if args.runtime_validation or args.iso_options or args.ntfs_options or args.iso_resources:
-        args.binaries.extend([args.build / "test_native_format_qt_guest", args.build / "rufus-prepare-helper", Path("/usr/bin/mkntfs")])
+        args.binaries.extend([args.build / "test_native_format_qt_guest", args.build / "lumi-helper", Path("/usr/bin/mkntfs")])
     if args.native_formats:
-        args.binaries.extend([args.build / "test_native_format_qt_guest", args.build / "rufus-prepare-helper", Path("/usr/bin/mke2fs"), args.mkudffs])
+        args.binaries.extend([args.build / "test_native_format_qt_guest", args.build / "lumi-helper", Path("/usr/bin/mke2fs"), args.mkudffs])
     if args.geometry_batch:
-        args.binaries.extend([args.build / 'test_native_format_qt_guest', args.build / 'rufus-prepare-helper',
+        args.binaries.extend([args.build / 'test_native_format_qt_guest', args.build / 'lumi-helper',
             Path('/usr/bin/mke2fs'), Path('/usr/bin/mkntfs'), Path('/usr/bin/mkfs.exfat'), args.mkudffs])
         if not (args.build / 'uefi-handoff.efi').is_file(): parser.error('Build the uefi-handoff.efi fixture first')
     if args.windows_togo:
-        args.binaries.extend([args.build / 'test_windows_to_go_qt_guest', args.build / 'rufus-prepare-helper', Path('/usr/bin/mkntfs')])
+        args.binaries.extend([args.build / 'test_windows_to_go_qt_guest', args.build / 'lumi-helper', Path('/usr/bin/mkntfs')])
     if args.media_appearance:
         args.binaries.extend([Path("/usr/bin/mkntfs"), Path("/usr/bin/mkfs.exfat"), args.build / "test_media_appearance_qt_guest"])
     if args.old_bios:
@@ -2501,12 +2501,12 @@ def main():
     if args.exfat or args.exfat_helper:
         args.binaries.append(Path("/usr/bin/mkfs.exfat"))
     if args.windows_bios:
-        args.binaries.append(args.build / "rufus-prepare-helper")
+        args.binaries.append(args.build / "lumi-helper")
         if args.windows_winpe_failure:
             args.binaries.append(args.build / "prepare_extract_probe")
     if args.windows_bios or args.exfat_helper or args.fat_helper or args.ntfs_helper or args.grub2_ext_helper:
         if not args.windows_bios:
-            args.binaries.extend([args.build / "rufus-prepare-helper", args.build / "prepare_exfat_probe"])
+            args.binaries.extend([args.build / "lumi-helper", args.build / "prepare_exfat_probe"])
         flags = (args.build / "build.ninja").read_text()
         if args.exfat_helper and 'RUFUS_MKFS_EXFAT_PATH=\\"/usr/bin/mkfs.exfat\\"' not in flags:
             parser.error("This guest recipe requires mkfs.exfat in /usr/bin")
@@ -2518,7 +2518,7 @@ def main():
         if args.grub2_ext_helper and 'RUFUS_MKE2FS_PATH=\\"/usr/bin/mke2fs\\"' not in flags:
             parser.error("This guest recipe requires mke2fs in /usr/bin")
     if args.freedos_helper:
-        args.binaries.extend([args.build / "rufus-prepare-helper", args.build / "prepare_extract_probe"])
+        args.binaries.extend([args.build / "lumi-helper", args.build / "prepare_extract_probe"])
     if args.syslinux_major:
         args.binaries.extend([args.build / "prepare_syslinux_probe", Path("/usr/bin/true"), Path("/usr/bin/false")])
         sys.path.append(str(prepare.HERE.parents[1] / "probes/syslinux"))
@@ -2556,7 +2556,7 @@ def main():
     if args.lzw_raw_helper or args.lzw_qt_helper:
         args.binaries.append(args.lzw_encoder)
     if args.helper or args.syslinux_major:
-        args.binaries.append(args.build / "rufus-prepare-helper")
+        args.binaries.append(args.build / "lumi-helper")
         flags = (args.build / "build.ninja").read_text()
         definition = "RUFUS_NATIVE_EXTLINUX_PATH" if args.syslinux_ntfs else "RUFUS_NATIVE_SYSLINUX4_PATH" if args.syslinux_major == 4 else "RUFUS_NATIVE_SYSLINUX_PATH"
         match = re.search(definition + r'=\\"([^\\"]+)\\"', flags)

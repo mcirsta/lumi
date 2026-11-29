@@ -1,4 +1,11 @@
-# Rufus Linux components
+# Lumi: the Linux port of Rufus
+
+Lumi is the Linux/Qt6 port of [Rufus](https://rufus.ie) by Pete Batard. It installs
+as `lumi` with the privileged helper `lumi-helper` and the application ID
+`io.github.mcirsta.Lumi`; its settings live in `~/.config/Lumi/Lumi.ini`.
+Lumi started fresh: it does not read Rufus Linux preview settings or caches.
+
+## Components
 
 The Linux port uses **Qt6 Widgets** and follows Rufus's original Win32 dialog
 layout, labels, control order and default visibility. The form uses standard
@@ -573,7 +580,7 @@ installer. Source-backed NTFS Syslinux compatibility remains separate work.
 The packaged installer is required by the MBR/FAT32/Syslinux GUI route introduced
 in CP12m. The existing CI configuration does not yet select this dependency.
 
-CMake also installs the `rufus-linux` GUI into `CMAKE_INSTALL_BINDIR`, alongside
+CMake also installs the `lumi` GUI into `CMAKE_INSTALL_BINDIR`, alongside
 the existing helper, policy and optional Syslinux runtime installation. Configure
 the distribution prefix (normally `/usr`) before building so the GUI, helper and
 polkit policy agree on their absolute paths. Use `DESTDIR` to stage a package;
@@ -588,7 +595,7 @@ exercises this layout without installing anything on the host.
 Run the preview from a desktop session:
 
 ```sh
-/tmp/rufus-linux-qt6-build/rufus-linux
+/tmp/rufus-linux-qt6-build/lumi
 ```
 
 Ninja chooses its default parallelism. `BUILD_TESTING=OFF` omits tests. Set both
@@ -687,7 +694,7 @@ Windows BIOS installation, persistence, Windows To Go, non-bootable modes other 
 extended label/icon creation remain unavailable.
 
 The application uses the helper path fixed at CMake configuration:
-`${CMAKE_INSTALL_FULL_LIBEXECDIR}/rufus-prepare-helper`. ISO START requires that
+`${CMAKE_INSTALL_FULL_LIBEXECDIR}/lumi-helper`. ISO START requires that
 executable and a connected system bus. Package the matching generated polkit
 policy as described below; running the GUI from a build directory alone does not
 install either. The GUI remains unprivileged, and cancellation keeps the same
@@ -855,7 +862,7 @@ See [CP10e](../docs/testing-and-checkpoints.md#cp10e-shared-placement-and-native
 
 ## GPT/FAT32 preparation helper
 
-`rufus-prepare-helper` and `PrepareImageProcess` execute one concrete preparation
+`lumi-helper` and `PrepareImageProcess` execute one concrete preparation
 job across a process boundary. The ordinary-file operation accepts an existing regular
 image file owned by the ordinary caller. The request includes its absolute path,
 expected filesystem device/inode/size, cluster size, volume ID and label. The
@@ -923,7 +930,7 @@ The tests use ordinary disposable files and independent GPT/fsck/mtools inspecti
 A separately linked probe supplies formatter/flush faults; the production helper
 has no fault controls. The optional [native preparation guest](tests/vm/README.md#production-device-preparation)
 qualifies real authentication, active cancellation and caller death. CMake generates
-the `org.rufus.PrepareDevice` policy and installs it alongside the helper using
+the `io.github.mcirsta.Lumi.prepare-device` policy and installs it alongside the helper using
 GNUInstallDirs. The policy names the configured absolute helper path and `--device`,
 uses `auth_admin` without caching, and must be packaged into polkit's system actions
 directory (configure the distribution prefix, normally `/usr`). No policy or helper
@@ -2591,7 +2598,7 @@ gzip/XZ/BZIP2 regressions. Valid altered streams with matching metadata prove
 SHA256/readback protection without a LZMA container CRC.
 
 ```sh
-cmake --build BUILD --target compressed_write_probe compressed_device_helper_probe test_raw_helper_process test_image_analysis rufus-linux rufus-prepare-helper
+cmake --build BUILD --target compressed_write_probe compressed_device_helper_probe test_raw_helper_process test_image_analysis lumi lumi-helper
 ctest --test-dir BUILD -V -R '^rufus_(compressed_lzma_(write|device_helper)|lzma_helper_process|image_analysis_widgets)$'
 ```
 
@@ -2898,7 +2905,7 @@ decodes the temporary output before atomic publication. Cancellation preserves
 an existing backup; full READY waits for sync, descriptor closure and worker exit.
 No new privileged destination writer or external encoder runtime is required.
 The included catalog template retains the Img2Ffu MIT notice in
-`share/licenses/rufus-linux-preview/LICENSE.img2ffu`. See the support guide for
+`share/licenses/lumi/LICENSE.img2ffu`. See the support guide for
 format/geometry limits. ISO filesystem export and remaining capture layouts
 remain in the parity backlog.
 

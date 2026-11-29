@@ -1,6 +1,6 @@
-# Rufus Linux preview @RUFUS_PREVIEW_REVISION@
+# Lumi preview @RUFUS_PREVIEW_REVISION@
 
-This is Linux preview @RUFUS_PREVIEW_REVISION@, based on Rufus @RUFUS_UPSTREAM_VERSION@. It is a
+This is Lumi preview @RUFUS_PREVIEW_REVISION@, the Linux port of Rufus @RUFUS_UPSTREAM_VERSION@. It is a
 development port with a working Qt6 desktop interface and native Linux media
 operations. Complete Windows Rufus feature parity remains in development.
 
@@ -94,8 +94,8 @@ restoration, provider evidence and remaining UDF/ReFS indexing-hint work.
 On Arch or CachyOS, install the generated native package with the package manager:
 
 ```sh
-sudo pacman -U rufus-linux-preview-@RUFUS_UPSTREAM_VERSION@.preview@RUFUS_PREVIEW_REVISION@-1-@CMAKE_SYSTEM_PROCESSOR@.pkg.tar.zst
-rufus-linux
+sudo pacman -U lumi-@RUFUS_UPSTREAM_VERSION@.preview@RUFUS_PREVIEW_REVISION@-1-@CMAKE_SYSTEM_PROCESSOR@.pkg.tar.zst
+lumi
 ```
 
 The native package is built against the Arch/CachyOS runtime on the build host.
@@ -133,7 +133,7 @@ The confirmation shows the archive. DD and ext modes omit it. See the
 [supplementary ZIP guide](docs/linux-supplementary-zip.md).
 
 Use SELECT, drop a local image onto the window, or start with
-`rufus-linux -i /path/to/image` (`--iso` or one positional path also works).
+`lumi -i /path/to/image` (`--iso` or one positional path also works).
 Alt+M saves an explicit boot-marker override for the next image selection.
 It retains all source identity, geometry, target and readback checks; a marker
 or an override does not establish that an image will boot.
@@ -212,7 +212,7 @@ Windows-specific parent relocation and other
 advanced and legacy functions. Representative guest tests do not establish
 compatibility with every physical USB controller, firmware or operating system.
 
-`rufus-linux --version` and `rufus-linux --help` work without a display. The
+`lumi --version` and `lumi --help` work without a display. The
 About button includes the original GPL license and upstream credits. The log
 can be saved from its dialog for troubleshooting. CP59 adds adjacent portable
 INI storage, startup preferences, remembered advanced panels, automatic/persistent

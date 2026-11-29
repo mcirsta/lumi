@@ -23,16 +23,20 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
     setWindowModality(Qt::WindowModal);
     setWindowFlag(Qt::WindowContextHelpButtonHint, false);
     QVBoxLayout* layout = new QVBoxLayout(this);
+    // Rufus and its author are arguments, filled after translation renames the
+    // product, so the attribution required by the GPL keeps the original name.
     QLabel* description = new QLabel(tr(
-        "<h2>Rufus Linux preview</h2>"
+        "<h2>Lumi</h2>"
         "<p>Version %1</p>"
         "<p>Create bootable USB drives from disk and ISO images.</p>"
-        "<p>Based on Rufus %2.<br>Copyright © 2011–2026 Pete Batard.</p>"
-        "<p>This Linux preview is under development. The complete Windows "
+        "<p>Lumi is the Linux port of %3 %2.<br>%3 is copyright © 2011–2026 %4.</p>"
+        "<p>Lumi is under development. The complete Windows %3 "
         "feature set is still being ported.</p>"
-        "<p><a href=\"https://rufus.ie\">Rufus website</a> · "
-        "<a href=\"https://github.com/pbatard/rufus\">Upstream source</a></p>")
-        .arg(QLatin1String(RUFUS_LINUX_VERSION), QLatin1String(RUFUS_UPSTREAM_VERSION)), this);
+        "<p><a href=\"https://github.com/mcirsta/rufus\">Lumi source</a> · "
+        "<a href=\"https://rufus.ie\">%3 website</a> · "
+        "<a href=\"https://github.com/pbatard/rufus\">%3 source</a></p>")
+        .arg(QLatin1String(RUFUS_LINUX_VERSION), QLatin1String(RUFUS_UPSTREAM_VERSION),
+            QStringLiteral("Rufus"), QStringLiteral("Pete Batard")), this);
     description->setObjectName(QStringLiteral("aboutDescription"));
     description->setTextFormat(Qt::RichText);
     description->setWordWrap(true);

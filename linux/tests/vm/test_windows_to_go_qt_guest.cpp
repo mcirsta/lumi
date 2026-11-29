@@ -48,7 +48,7 @@ int main(int argc, char** argv)
     device.serviceOwner = expected.serviceOwner; device.id = device.objectPath;
     caller = true;
     rufus::SelectionController controller;
-    controller.isoWriter().configure(QDBusConnection::systemBus(), QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    controller.isoWriter().configure(QDBusConnection::systemBus(), QStringLiteral("/usr/bin/lumi-helper"));
     controller.setDiscovery({device}, {});
     controller.selectImage(expected.imagePath);
     QElapsedTimer timer; timer.start();

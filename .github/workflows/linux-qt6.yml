@@ -73,8 +73,8 @@ jobs:
       - name: Validate staged desktop integration
         run: |
           DESTDIR="$RUNNER_TEMP/rufus-package" cmake --install build/linux
-          desktop-file-validate "$RUNNER_TEMP/rufus-package/usr/share/applications/org.rufus.Rufus.desktop"
-          test -x "$RUNNER_TEMP/rufus-package/usr/bin/rufus-linux"
+          desktop-file-validate "$RUNNER_TEMP/rufus-package/usr/share/applications/io.github.mcirsta.Lumi.desktop"
+          test -x "$RUNNER_TEMP/rufus-package/usr/bin/lumi"
       - name: Test without hardware
         # These two subsets also run in full in rufus_raw_write_widgets.
         run: ctest --test-dir build/linux --parallel "$(nproc)" --output-on-failure --no-tests=error -L no-hardware -E '^(rufus_grub2_widgets|rufus_compressed_write_widgets)$'

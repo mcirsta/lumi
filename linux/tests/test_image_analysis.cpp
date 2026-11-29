@@ -1349,7 +1349,7 @@ private slots:
         QCOMPARE(controller_->selection().imageState, rufus::ImageState::Complete);
         QCOMPARE(volume_->text(), QStringLiteral("NEW_IMAGE"));
         QVERIFY(!messages_.contains(QStringLiteral("late scan output")));
-        QVERIFY(!messages_.join(QLatin1Char('\n')).contains(QStringLiteral("Another Rufus operation")));
+        QVERIFY(!messages_.join(QLatin1Char('\n')).contains(QStringLiteral("Another Lumi operation")));
     }
 
     void invalidReplacementCannotReceiveThePreviousReport()
@@ -1503,7 +1503,7 @@ private slots:
         other.selectImage(image);
         QTRY_VERIFY_WITH_TIMEOUT(!other.isAnalyzing(), analysisTimeoutMs);
         QCOMPARE(other.selection().imageState, rufus::ImageState::Failed);
-        QVERIFY(other.selection().imageProblem.contains(QStringLiteral("Another Rufus operation")));
+        QVERIFY(other.selection().imageProblem.contains(QStringLiteral("Another Lumi operation")));
         QVERIFY(!other.selection().imageAnalysis.tree_complete);
         releaseScan.release();
         QTRY_VERIFY_WITH_TIMEOUT(!controller_->isAnalyzing(), analysisTimeoutMs);

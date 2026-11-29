@@ -1,4 +1,4 @@
-# Linux preview: supported media and limits
+# Lumi: supported media and limits
 
 Current GUI through **CP78 (2026-10-24)**, including source-eligible Windows
 FAT16/FAT32/NTFS BIOS/dual and UEFI creation, older/unknown BOOTMGR and PE,
@@ -1208,7 +1208,7 @@ remains active.
 ## CP44 — image selection and explicit marker override, preview 13
 
 Use SELECT, drop a local image onto the window, or provide one startup path:
-`rufus-linux -i /path/to/image`, `--iso=/path/to/image`, or a positional filename.
+`lumi -i /path/to/image`, `--iso=/path/to/image`, or a positional filename.
 The desktop launcher also accepts a file. Multiple dropped files select the
 first, following Windows Rufus. Drops use copy semantics and retain the source;
 remote URLs, directories and move-only transfers are refused. Writes and image

@@ -48,7 +48,7 @@ for ((attempt=0; attempt<attempts; attempt++)); do
     extractor=''
     if [[ -f /etc/rufus-large-file-path || -f /etc/rufus-windows-fixture || -f /etc/rufus-wim-split-fixture ]]; then
         # Observe the production helper directly while it streams the large file.
-        candidate=$(pgrep -f '^/opt/rufus/rufus-prepare-helper --device$' || true)
+        candidate=$(pgrep -f '^/opt/rufus/lumi-helper --device$' || true)
         if [[ -n $candidate ]] && grep -q ' /run/rufus-' "/proc/$candidate/mountinfo"; then
             extractor=$candidate
         fi
@@ -111,10 +111,10 @@ done
 systemctl stop rufus-gui.service || true
 if [[ -f /etc/rufus-wim-split-fixture ]]; then
     [[ $(< /home/rufus/test-exit) == 0 ]]
-    ! pgrep -f '^/opt/rufus/rufus-prepare-helper --device$'
+    ! pgrep -f '^/opt/rufus/lumi-helper --device$'
     ! grep -q ' /run/rufus-' /proc/self/mountinfo
     shopt -s nullglob
-    temporary=(/run/rufus-*/ /tmp/rufus-prepare-helper.* /tmp/qt_temp.*)
+    temporary=(/run/rufus-*/ /tmp/lumi-helper.* /tmp/qt_temp.*)
     [[ ${#temporary[@]} == 0 ]]
     blockdev --setro /dev/sda
     blockdev --setro /dev/sda1
@@ -146,7 +146,7 @@ if [[ -f /etc/rufus-wim-split-fixture ]]; then
 fi
 if [[ -f /etc/rufus-ntfs-fixture ]]; then
     shopt -s nullglob
-    temporary=(/tmp/rufus-prepare-helper.* /tmp/prepare_helper_probe.* /tmp/prepare_boot_probe.* /tmp/prepare_extract_probe.* /tmp/qt_temp.*)
+    temporary=(/tmp/lumi-helper.* /tmp/prepare_helper_probe.* /tmp/prepare_boot_probe.* /tmp/prepare_extract_probe.* /tmp/qt_temp.*)
     [[ ${#temporary[@]} == 0 ]]
     echo RUFUS_BOOT_TEMPORARIES_REMOVED
     if [[ -f /etc/rufus-ntfs-mount ]]; then

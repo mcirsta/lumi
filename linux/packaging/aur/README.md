@@ -1,6 +1,6 @@
 # Arch User Repository source package
 
-This directory prepares the `rufus-linux-preview` AUR source-build recipe. It is
+This directory prepares the `lumi` AUR source-build recipe. It is
 separate from `../PKGBUILD.in`, which packages an existing local CMake build and
 cannot be submitted to the AUR.
 
@@ -84,7 +84,7 @@ final candidate from the archive actually downloaded from GitHub after the tag
 is public. A locally generated archive can qualify the preparation/build flow,
 but its compressed-byte checksum must not be assumed to match GitHub's archive.
 
-The official AUR RPC check on 2026-10-24 found no `rufus-linux-preview`, `rufus` or
+The official AUR RPC check on 2026-10-24 found no `lumi`, `rufus` or
 `rufus-git` entry. `lufus` already belongs to an unrelated Python application.
 Name availability is not a reservation.
 

@@ -45,7 +45,7 @@ private slots:
     void initTestCase()
     {
         QVERIFY(profile_.isValid()); QString problem;
-        QVERIFY(rufus::ConfigureApplicationStorage(profile_.filePath(QStringLiteral("rufus-linux")), true, problem) == 0);
+        QVERIFY(rufus::ConfigureApplicationStorage(profile_.filePath(QStringLiteral("lumi")), true, problem) == 0);
         qputenv("XDG_CACHE_HOME", profile_.filePath(QStringLiteral("cache")).toUtf8());
         QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
         QCOMPARE(rufus::ApplicationLanguages().locales().size(), 38);
@@ -303,7 +303,7 @@ private slots:
         QVERIFY(!rufus::StartupRequestsText({"rufus", "-l", "--help"}));
         QVERIFY(rufus::StartupRequestsText({"rufus", "--locale=fr-FR", "--help"}));
         rufus::ApplicationSettings settings; settings.remove(QStringLiteral("Locale")); settings.sync();
-        const QString executable = profile_.filePath(QStringLiteral("rufus-linux"));
+        const QString executable = profile_.filePath(QStringLiteral("lumi"));
         QVERIFY(rufus::InitializeApplicationLanguage(executable, QStringLiteral("fr-FR"), problem));
         QCOMPARE(rufus::SelectedApplicationLanguage(), QStringLiteral("fr-FR"));
         QVERIFY(rufus::InitializeApplicationLanguage(executable, QStringLiteral("ar-SA"), problem));
@@ -358,8 +358,8 @@ private slots:
     }
     void externalCatalog()
     {
-        QString problem; const QString executable = profile_.filePath(QStringLiteral("rufus-linux"));
-        QFile file(profile_.filePath(QStringLiteral("rufus.loc"))); QVERIFY(file.open(QIODevice::WriteOnly));
+        QString problem; const QString executable = profile_.filePath(QStringLiteral("lumi"));
+        QFile file(profile_.filePath(QStringLiteral("lumi.loc"))); QVERIFY(file.open(QIODevice::WriteOnly));
         QVERIFY(file.write("invalid") == 7); file.close();
         QVERIFY(!rufus::InitializeApplicationLanguage(executable, {}, problem));
         QCOMPARE(rufus::SelectedApplicationLanguage(), QStringLiteral("en-US"));

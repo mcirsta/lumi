@@ -40,7 +40,7 @@ int main(int argc, char** argv)
     device.serviceOwner = expected.serviceOwner; device.id = device.objectPath;
     caller = true; // Model the caller in the GUI and its read-only worker threads.
     rufus::SelectionController controller;
-    controller.isoWriter().configure(QDBusConnection::systemBus(), QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    controller.isoWriter().configure(QDBusConnection::systemBus(), QStringLiteral("/usr/bin/lumi-helper"));
     controller.setDiscovery({device}, {}); controller.setBootType(BT_NON_BOOTABLE);
     controller.setExtendedLabel(false); controller.setFileSystem(FS_FAT32);
     controller.setPartitionScheme(rufus::PartitionScheme::Mbr); controller.setVolumeLabel(expected.label);

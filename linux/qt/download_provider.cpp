@@ -83,7 +83,7 @@ void DownloadProvider::providerDownloaded(SignedDownloadResult result)
     int error=result.error;
     if (error==0) error=DecodeDownloadProvider(result.bytes,script);
     if (error==0) error=ParseDownloadCatalog(script,catalog_);
-    if (error!=0) { fail(error,error==ENOTSUP ? tr("This download provider requires a newer Linux Rufus adapter.") : QString()); return; }
+    if (error!=0) { fail(error,error==ENOTSUP ? tr("This download provider requires a newer version of Lumi.") : QString()); return; }
     active_=false; stage_=Stage::Idle; emit catalogReady();
 }
 int DownloadProvider::languages(int product,int release,int edition)

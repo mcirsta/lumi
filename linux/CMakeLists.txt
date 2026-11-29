@@ -503,14 +503,14 @@ if(RUFUS_BUILD_GUI OR BUILD_TESTING)
     target_include_directories(rufus_prepare_process PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(rufus_prepare_process PUBLIC rufus_syslinux_native rufus_freedos_copy rufus_media_appearance rufus_format_policy rufus_progress_policy rufus_dos_locale rufus_compressed_write rufus_application Qt6::Core)
     target_compile_options(rufus_prepare_process PRIVATE -Wall -Wextra -Wpedantic)
-    add_executable(rufus-prepare-helper helper/prepare_main.cpp helper/boot_resources.qrc)
-    set_target_properties(rufus-prepare-helper PROPERTIES AUTOMOC ON AUTORCC ON)
-    target_compile_definitions(rufus-prepare-helper PRIVATE _GNU_SOURCE _FILE_OFFSET_BITS=64
+    add_executable(lumi-helper helper/prepare_main.cpp helper/boot_resources.qrc)
+    set_target_properties(lumi-helper PROPERTIES AUTOMOC ON AUTORCC ON)
+    target_compile_definitions(lumi-helper PRIVATE _GNU_SOURCE _FILE_OFFSET_BITS=64
         RUFUS_MKFS_FAT_PATH="${RUFUS_MKFS_FAT}" RUFUS_MKNTFS_PATH="${RUFUS_MKNTFS}"
         RUFUS_MKE2FS_PATH="${RUFUS_MKE2FS}"
         RUFUS_UEFI_NTFS_BYTES=${RUFUS_UEFI_NTFS_BYTES})
-    target_compile_options(rufus-prepare-helper PRIVATE -Wall -Wextra -Wpedantic)
-    target_link_libraries(rufus-prepare-helper PRIVATE rufus_prepare_process rufus_qt_reporting
+    target_compile_options(lumi-helper PRIVATE -Wall -Wextra -Wpedantic)
+    target_link_libraries(lumi-helper PRIVATE rufus_prepare_process rufus_qt_reporting
         rufus_partition_image rufus_fat_format rufus_uefi_ntfs rufus_fat_boot rufus_freedos_copy)
     add_subdirectory(wimlib)
     target_sources(rufus_iso_extract PRIVATE platform/iso_wim_split.c platform/iso_wim_split.h)
@@ -595,8 +595,8 @@ if(RUFUS_BUILD_GUI OR BUILD_TESTING)
     target_compile_definitions(rufus_save_source PRIVATE _GNU_SOURCE _FILE_OFFSET_BITS=64 RUFUS_NTFS_3G_PATH="${RUFUS_NTFS_3G}")
     target_compile_options(rufus_save_source PRIVATE -Wall -Wextra -Wpedantic)
     target_link_libraries(rufus_save_source PUBLIC rufus_device_selection rufus_target_mounts rufus_image_save rufus_qt_reporting)
-    target_compile_definitions(rufus-prepare-helper PRIVATE RUFUS_SAVE_SOURCE_HELPER)
-    target_link_libraries(rufus-prepare-helper PRIVATE rufus_save_source)
+    target_compile_definitions(lumi-helper PRIVATE RUFUS_SAVE_SOURCE_HELPER)
+    target_link_libraries(lumi-helper PRIVATE rufus_save_source)
     add_library(rufus_windows_to_go STATIC platform/windows_to_go.cpp platform/windows_to_go.h)
     target_compile_features(rufus_windows_to_go PRIVATE cxx_std_17)
     target_compile_definitions(rufus_windows_to_go PRIVATE _GNU_SOURCE _FILE_OFFSET_BITS=64 RUFUS_UEFI_NTFS_BYTES=${RUFUS_UEFI_NTFS_BYTES})
@@ -626,13 +626,13 @@ if(RUFUS_BUILD_GUI OR BUILD_TESTING)
     target_compile_options(rufus_iso_write_check PRIVATE -Wall -Wextra -Wpedantic)
     target_link_libraries(rufus_iso_write_check PUBLIC rufus_prepare_source rufus_partition_image rufus_fat_format rufus_format_policy rufus_ntfs_format rufus_windows_image rufus_windows_customization rufus_syslinux_install PRIVATE rufus_wim_read_file rufus_winpe_prepare)
     target_compile_definitions(rufus_iso_write_check PRIVATE RUFUS_UEFI_NTFS_BYTES=${RUFUS_UEFI_NTFS_BYTES})
-    target_link_libraries(rufus-prepare-helper PRIVATE rufus_prepare_device)
-    target_link_libraries(rufus-prepare-helper PRIVATE rufus_prepare_source)
-    target_link_libraries(rufus-prepare-helper PRIVATE rufus_iso_write_check)
+    target_link_libraries(lumi-helper PRIVATE rufus_prepare_device)
+    target_link_libraries(lumi-helper PRIVATE rufus_prepare_source)
+    target_link_libraries(lumi-helper PRIVATE rufus_iso_write_check)
     target_link_libraries(rufus_iso_write_check PUBLIC rufus_media_integrity)
-    configure_file(helper/org.rufus.PrepareDevice.policy.in org.rufus.PrepareDevice.policy @ONLY)
-    install(TARGETS rufus-prepare-helper RUNTIME DESTINATION "${CMAKE_INSTALL_LIBEXECDIR}")
-    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/org.rufus.PrepareDevice.policy"
+    configure_file(helper/io.github.mcirsta.Lumi.policy.in io.github.mcirsta.Lumi.policy @ONLY)
+    install(TARGETS lumi-helper RUNTIME DESTINATION "${CMAKE_INSTALL_LIBEXECDIR}")
+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/io.github.mcirsta.Lumi.policy"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/polkit-1/actions")
     add_library(rufus_raw_target STATIC platform/raw_write_plan.cpp platform/raw_write_plan.h
         platform/udisks_target.cpp platform/udisks_target.h)
@@ -645,7 +645,7 @@ if(RUFUS_BUILD_GUI OR BUILD_TESTING)
     target_compile_definitions(rufus_raw_device PRIVATE RUFUS_NTFSRESIZE_PATH="${RUFUS_NTFSRESIZE}")
     target_compile_options(rufus_raw_device PRIVATE -Wall -Wextra -Wpedantic)
     target_link_libraries(rufus_raw_device PUBLIC rufus_prepare_device rufus_raw_target rufus_compressed_write)
-    target_link_libraries(rufus-prepare-helper PRIVATE rufus_raw_device)
+    target_link_libraries(lumi-helper PRIVATE rufus_raw_device)
     add_library(rufus_qt_write STATIC qt/raw_write_controller.cpp qt/raw_write_controller.h)
     set_target_properties(rufus_qt_write PROPERTIES AUTOMOC ON)
     target_compile_options(rufus_qt_write PRIVATE -Wall -Wextra -Wpedantic)
@@ -656,7 +656,7 @@ if(RUFUS_BUILD_GUI OR BUILD_TESTING)
     target_compile_definitions(rufus_format_options PRIVATE RUFUS_UEFI_NTFS_BYTES=${RUFUS_UEFI_NTFS_BYTES})
     target_include_directories(rufus_format_options PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
     target_link_libraries(rufus_iso_write_check PUBLIC rufus_format_options)
-    target_link_libraries(rufus-prepare-helper PRIVATE rufus_format_options)
+    target_link_libraries(lumi-helper PRIVATE rufus_format_options)
     add_library(rufus_qt_iso_write STATIC qt/iso_write_controller.cpp qt/iso_write_controller.h)
     set_target_properties(rufus_qt_iso_write PROPERTIES AUTOMOC ON)
     target_compile_options(rufus_qt_iso_write PRIVATE -Wall -Wextra -Wpedantic)
@@ -677,7 +677,7 @@ if(RUFUS_BUILD_GUI OR BUILD_TESTING)
     target_compile_features(rufus_qt_save PUBLIC cxx_std_17)
     target_compile_options(rufus_qt_save PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_definitions(rufus_qt_save PRIVATE _GNU_SOURCE _FILE_OFFSET_BITS=64 RUFUS_MKISOFS_PATH="${RUFUS_MKISOFS}"
-        RUFUS_SAVE_HELPER_PATH="${CMAKE_INSTALL_FULL_LIBEXECDIR}/rufus-prepare-helper")
+        RUFUS_SAVE_HELPER_PATH="${CMAKE_INSTALL_FULL_LIBEXECDIR}/lumi-helper")
     target_link_libraries(rufus_qt_save PUBLIC rufus_iso_export rufus_save_source rufus_qt_reporting)
     add_library(rufus_msdos_selection STATIC qt/msdos_selection.cpp qt/msdos_selection.h)
     set_target_properties(rufus_msdos_selection PROPERTIES AUTOMOC ON)
@@ -741,38 +741,38 @@ if(RUFUS_BUILD_GUI OR BUILD_TESTING)
 endif()
 
 if(RUFUS_BUILD_GUI)
-    add_executable(rufus-linux qt/main.cpp)
-    target_link_libraries(rufus-linux PRIVATE rufus_qt_widgets rufus_udisks)
-    target_compile_definitions(rufus-linux PRIVATE RUFUS_PREPARE_HELPER_PATH="${CMAKE_INSTALL_FULL_LIBEXECDIR}/rufus-prepare-helper")
-    target_compile_options(rufus-linux PRIVATE -Wall -Wextra -Wpedantic)
-    install(TARGETS rufus-linux RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
-    install(FILES packaging/org.rufus.Rufus.desktop
+    add_executable(lumi qt/main.cpp)
+    target_link_libraries(lumi PRIVATE rufus_qt_widgets rufus_udisks)
+    target_compile_definitions(lumi PRIVATE RUFUS_PREPARE_HELPER_PATH="${CMAKE_INSTALL_FULL_LIBEXECDIR}/lumi-helper")
+    target_compile_options(lumi PRIVATE -Wall -Wextra -Wpedantic)
+    install(TARGETS lumi RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+    install(FILES packaging/io.github.mcirsta.Lumi.desktop
         DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
     foreach(size 16 24 32 48 64 128 256 512)
         install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../res/icons/rufus-${size}.png"
             DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps"
-            RENAME org.rufus.Rufus.png)
+            RENAME io.github.mcirsta.Lumi.png)
     endforeach()
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../LICENSE.txt" "${CMAKE_CURRENT_SOURCE_DIR}/packaging/LICENSE.img2ffu"
         "${CMAKE_CURRENT_SOURCE_DIR}/packaging/LICENSE.uefi-md5sum" "${CMAKE_CURRENT_SOURCE_DIR}/packaging/NOTICE.uefi-md5sum"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/rufus-linux-preview")
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/lumi")
     install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../docs/"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/rufus-linux-preview/docs"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi/docs"
         FILES_MATCHING PATTERN "*.md" PATTERN "linux-parity-register.json")
     configure_file(packaging/RELEASE.md.in RELEASE.md @ONLY)
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/RELEASE.md"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/rufus-linux-preview" RENAME README.md)
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi" RENAME README.md)
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/README.md"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/rufus-linux-preview/linux")
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi/linux")
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/packaging/README.md"
         "${CMAKE_CURRENT_SOURCE_DIR}/packaging/release-evidence.json"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/rufus-linux-preview/linux/packaging")
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi/linux/packaging")
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/syslinux/README.md"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/rufus-linux-preview/linux/syslinux")
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi/linux/syslinux")
     configure_file(packaging/PKGBUILD.in PKGBUILD @ONLY)
-    set(CPACK_PACKAGE_NAME "rufus-linux-preview")
-    set(CPACK_PACKAGE_VENDOR "Rufus Linux preview contributors")
-    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Rufus Linux preview - bootable USB creator")
+    set(CPACK_PACKAGE_NAME "lumi")
+    set(CPACK_PACKAGE_VENDOR "Lumi contributors")
+    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Lumi - bootable USB creator based on Rufus")
     set(CPACK_PACKAGE_VERSION "${RUFUS_LINUX_VERSION}")
     set(CPACK_PACKAGE_FILE_NAME "${CPACK_PACKAGE_NAME}-${RUFUS_LINUX_VERSION}-${CMAKE_SYSTEM_PROCESSOR}")
     set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/../LICENSE.txt")
@@ -2058,10 +2058,10 @@ if(BUILD_TESTING)
     set_target_properties(test_prepare_image_process PROPERTIES AUTOMOC ON)
     target_compile_options(test_prepare_image_process PRIVATE -Wall -Wextra -Wpedantic)
     target_compile_definitions(test_prepare_image_process PRIVATE
-        RUFUS_PREPARE_HELPER="$<TARGET_FILE:rufus-prepare-helper>"
+        RUFUS_PREPARE_HELPER="$<TARGET_FILE:lumi-helper>"
         RUFUS_PREPARE_PROBE="$<TARGET_FILE:prepare_helper_probe>")
     target_link_libraries(test_prepare_image_process PRIVATE rufus_prepare_process Qt6::Test)
-    add_dependencies(test_prepare_image_process rufus-prepare-helper prepare_helper_probe)
+    add_dependencies(test_prepare_image_process lumi-helper prepare_helper_probe)
     add_test(NAME rufus_prepare_process COMMAND test_prepare_image_process)
     set_tests_properties(rufus_prepare_process PROPERTIES LABELS "functional;process;no-hardware" TIMEOUT 30)
     add_executable(test_freedos_request tests/test_freedos_request.cpp)
@@ -2225,12 +2225,12 @@ if(BUILD_TESTING)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_compressed_vhd_device_helper.py" "$<TARGET_FILE:compressed_device_helper_probe>")
     set_tests_properties(rufus_compressed_vhd_device_helper PROPERTIES LABELS "functional;image;write;process;no-hardware" TIMEOUT 90)
     add_test(NAME rufus_prepare_helper COMMAND "${Python3_EXECUTABLE}"
-        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_prepare_helper.py" "$<TARGET_FILE:rufus-prepare-helper>"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_prepare_helper.py" "$<TARGET_FILE:lumi-helper>"
         --probe "$<TARGET_FILE:prepare_helper_probe>" --sfdisk "${RUFUS_SFDISK}"
         --fsck "${RUFUS_FSCK_FAT}" --mdir "${RUFUS_MDIR}")
     set_tests_properties(rufus_prepare_helper PROPERTIES LABELS "functional;process;no-hardware" TIMEOUT 60)
     add_test(NAME rufus_prepare_fat16_helper COMMAND "${Python3_EXECUTABLE}"
-        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_prepare_helper.py" "$<TARGET_FILE:rufus-prepare-helper>"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_prepare_helper.py" "$<TARGET_FILE:lumi-helper>"
         --probe "$<TARGET_FILE:prepare_helper_probe>" --sfdisk "${RUFUS_SFDISK}"
         --fsck "${RUFUS_FSCK_FAT}" --mdir "${RUFUS_MDIR}" --fat16)
     set_tests_properties(rufus_prepare_fat16_helper PROPERTIES LABELS "functional;process;no-hardware" TIMEOUT 60)
@@ -2527,8 +2527,8 @@ if(BUILD_TESTING)
     add_executable(test_desktop_controls tests/test_desktop_controls.cpp tests/http_fixture.h)
     set_target_properties(test_desktop_controls PROPERTIES AUTOMOC ON)
     target_link_libraries(test_desktop_controls PRIVATE rufus_qt_widgets Qt6::Test)
-    target_compile_definitions(test_desktop_controls PRIVATE RUFUS_PREPARE_HELPER="$<TARGET_FILE:rufus-prepare-helper>")
-    add_dependencies(test_desktop_controls rufus-prepare-helper)
+    target_compile_definitions(test_desktop_controls PRIVATE RUFUS_PREPARE_HELPER="$<TARGET_FILE:lumi-helper>")
+    add_dependencies(test_desktop_controls lumi-helper)
     target_compile_options(test_desktop_controls PRIVATE -Wall -Wextra -Wpedantic)
     add_test(NAME rufus_desktop_controls COMMAND test_desktop_controls)
     set_tests_properties(rufus_desktop_controls PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" LABELS "functional;widgets;no-hardware" TIMEOUT 40)
@@ -2583,7 +2583,7 @@ if(BUILD_TESTING)
     set_tests_properties(rufus_ntfs_options PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     set_target_properties(test_iso_options PROPERTIES AUTOMOC ON)
     target_link_libraries(test_iso_options PRIVATE rufus_qt_widgets rufus_iso_extract Qt6::Test)
-    target_compile_definitions(test_iso_options PRIVATE RUFUS_MKISOFS="${RUFUS_MKISOFS}" RUFUS_PREPARE_HELPER="$<TARGET_FILE:rufus-prepare-helper>")
+    target_compile_definitions(test_iso_options PRIVATE RUFUS_MKISOFS="${RUFUS_MKISOFS}" RUFUS_PREPARE_HELPER="$<TARGET_FILE:lumi-helper>")
     target_compile_options(test_iso_options PRIVATE -Wall -Wextra -Wpedantic)
     add_test(NAME rufus_iso_options COMMAND test_iso_options)
     set_tests_properties(rufus_iso_options PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

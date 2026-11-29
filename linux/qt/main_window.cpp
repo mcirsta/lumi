@@ -502,7 +502,7 @@ void MainWindow::applicationCompleted(ApplicationUpdateResult result)
         else if (!result.available) applicationUpdateStatus_ = tr("No new version of Rufus was found");
         else {
             applicationRelease_ = result.release;
-            applicationUpdateStatus_ = tr("Rufus Linux %1 is available.").arg(result.release.version);
+            applicationUpdateStatus_ = tr("Lumi %1 is available.").arg(result.release.version);
         }
     }
     appendLog(applicationUpdateStatus_); refreshUpdateStatus();
@@ -536,7 +536,7 @@ void MainWindow::notifyApplicationUpdate()
         QTimer::singleShot(1000, this, &MainWindow::notifyApplicationUpdate); return;
     }
     applicationUpdateNotice_ = new QMessageBox(QMessageBox::Information, tr("A new version of Rufus is available!"),
-        tr("Rufus Linux %1 is available. Open its release page to update using your package manager?").arg(applicationRelease_.version),
+        tr("Lumi %1 is available. Open its release page to update using your package manager?").arg(applicationRelease_.version),
         QMessageBox::Yes | QMessageBox::No, this);
     applicationUpdateNotice_->setObjectName(QStringLiteral("applicationUpdateAvailable"));
     applicationUpdateNotice_->setTextFormat(Qt::PlainText);
@@ -2023,7 +2023,7 @@ void MainWindow::chooseSaveImage()
         if (filters.at(i).contains(QStringLiteral("*.%1)").arg(preferred))) selected = i;
     saveImageDialog_->selectNameFilter(filters.at(selected));
     updateSaveImageFilter(filters.at(selected));
-    saveImageDialog_->selectFile(QStringLiteral("rufus-device.%1").arg(saveImageDialog_->defaultSuffix()));
+    saveImageDialog_->selectFile(QStringLiteral("lumi-device.%1").arg(saveImageDialog_->defaultSuffix()));
     saveImageDialog_->open();
 }
 
@@ -2128,7 +2128,7 @@ void MainWindow::saveAutomaticLog()
     const QString directory = ApplicationFilesDirectory();
     QString problem;
     if (!QDir().mkpath(directory)) problem = tr("Cannot create the log directory: %1").arg(directory);
-    else sessionLog_.save(QDir(directory).filePath(QStringLiteral("rufus.log")), persistentLog_, problem);
+    else sessionLog_.save(QDir(directory).filePath(QStringLiteral("lumi.log")), persistentLog_, problem);
     if (!problem.isEmpty()) qWarning().noquote() << tr("Cannot save the Rufus log: %1").arg(problem);
 }
 
@@ -2141,7 +2141,7 @@ void MainWindow::chooseLogFile()
         saveLogDialog_->setAcceptMode(QFileDialog::AcceptSave);
         saveLogDialog_->setNameFilter(tr("Log files (*.log);;All files (*)"));
         saveLogDialog_->setDefaultSuffix(QStringLiteral("log"));
-        saveLogDialog_->selectFile(QStringLiteral("rufus.log"));
+        saveLogDialog_->selectFile(QStringLiteral("lumi.log"));
         connect(saveLogDialog_, &QFileDialog::fileSelected, this, &MainWindow::saveLogFile);
     }
     saveLogDialog_->open();

@@ -163,7 +163,7 @@ def make_sources(args, base):
 
 def make_creation_guest(args, base):
     init = bootstrap(base / 'creation', args.kernel)
-    binaries = [args.build / name for name in ('test_persistence_guest', 'udisks_fixture', 'rufus-prepare-helper')]
+    binaries = [args.build / name for name in ('test_persistence_guest', 'udisks_fixture', 'lumi-helper')]
     binaries += [Path('/usr/bin') / name for name in ('mkdir', 'chmod', 'rm', 'rmdir', 'umount',
                  'mke2fs', 'mkntfs', 'mkfs.fat', 'mcopy', 'mattrib', 'e2fsck', 'blkid', 'blockdev', 'dbus-daemon')]
     for binary in binaries:

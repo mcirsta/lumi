@@ -16,7 +16,7 @@ QString portableDirectory;
 
 QString userSettingsFile()
 {
-    QSettings settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Rufus"), QStringLiteral("Linux"));
+    QSettings settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Lumi"), QStringLiteral("Lumi"));
     return settings.fileName();
 }
 
@@ -56,9 +56,9 @@ int ConfigureApplicationStorage(const QString& executable, bool portableRequeste
     problem.clear();
     portableDirectory.clear();
     const bool validExecutable = !executable.isEmpty() && !executable.contains(QChar::Null);
-    if (!validExecutable) { problem = QStringLiteral("Invalid Rufus executable path."); return EINVAL; }
+    if (!validExecutable) { problem = QStringLiteral("Invalid Lumi executable path."); return EINVAL; }
     const QString directory = QFileInfo(executable).absolutePath();
-    const QString path = QDir(directory).filePath(QStringLiteral("rufus.ini"));
+    const QString path = QDir(directory).filePath(QStringLiteral("lumi.ini"));
     const bool create = portableRequested || portableName(executable);
     if (!create && !QFileInfo::exists(path)) return 0;
     QFile file(path);
@@ -79,12 +79,12 @@ bool IsPortableApplication() { return !portableDirectory.isEmpty(); }
 
 QString ApplicationSettingsFile()
 {
-    return IsPortableApplication() ? QDir(portableDirectory).filePath(QStringLiteral("rufus.ini")) : userSettingsFile();
+    return IsPortableApplication() ? QDir(portableDirectory).filePath(QStringLiteral("lumi.ini")) : userSettingsFile();
 }
 
 QString ApplicationFilesDirectory()
 {
-    if (IsPortableApplication()) return QDir(portableDirectory).filePath(QStringLiteral("rufus_files"));
+    if (IsPortableApplication()) return QDir(portableDirectory).filePath(QStringLiteral("lumi_files"));
     return QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation)).filePath(QStringLiteral("files"));
 }
 
@@ -108,7 +108,7 @@ ApplicationSettings::ApplicationSettings() : QSettings(ApplicationSettingsFile()
 ApplicationSettings::~ApplicationSettings()
 {
     sync();
-    if (status() != NoError) qWarning().noquote() << "Cannot save Rufus settings:" << fileName();
+    if (status() != NoError) qWarning().noquote() << "Cannot save Lumi settings:" << fileName();
 }
 
 QVariant ApplicationSettings::value(const QString& key, const QVariant& fallback) const

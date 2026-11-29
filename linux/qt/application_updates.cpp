@@ -33,11 +33,11 @@ QString assetVersion(const QString& name, const QString& architecture)
 {
     const QString numbers = QStringLiteral("([0-9]+\\.[0-9]+\\.[0-9]+)");
     const QString arch = QRegularExpression::escape(architecture);
-    const QRegularExpression archive(QStringLiteral("^rufus-linux-preview-") + numbers
+    const QRegularExpression archive(QStringLiteral("^lumi-") + numbers
         + QStringLiteral("(-linux-preview\\.[0-9]+)?-") + arch + QStringLiteral("\\.tar\\.gz$"));
     auto match = archive.match(name);
     if (match.hasMatch()) return match.captured(1) + match.captured(2);
-    const QRegularExpression package(QStringLiteral("^rufus-linux-preview-") + numbers
+    const QRegularExpression package(QStringLiteral("^lumi-") + numbers
         + QStringLiteral("(?:\\.preview([0-9]+))?-[1-9][0-9]*-") + arch + QStringLiteral("\\.pkg\\.tar\\.zst$"));
     match = package.match(name);
     if (!match.hasMatch()) return {};

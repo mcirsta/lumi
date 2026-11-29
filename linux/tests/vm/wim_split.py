@@ -33,7 +33,7 @@ def configure_guest(args, base, root):
     shutil.copy2(args.build / 'wim_split_verify', root / 'opt/rufus/wim_split_verify')
     # Packages provide Qt and the desktop. Include the build's optional native
     # libraries (hivex and the independent system wimlib) without host installs.
-    for name in ('rufus-prepare-helper', 'test_prepare_device_guest', 'wim_split_verify'):
+    for name in ('lumi-helper', 'test_prepare_device_guest', 'wim_split_verify'):
         linked = subprocess.check_output(['ldd', str(args.build / name)], text=True)
         assert 'not found' not in linked, linked
         for library in re.findall(r'(/[^\s()]+)', linked):
@@ -210,7 +210,7 @@ def main():
     print('Building disposable guest; source ISO stays on its read-only share.', flush=True)
     packages = helper.make_guest(args, base)
     inputs = {name: digest(args.build / name) for name in
-              ('rufus-prepare-helper', 'test_prepare_device_guest', 'wim_split_verify',
+              ('lumi-helper', 'test_prepare_device_guest', 'wim_split_verify',
                'wim_split_source_probe', 'iso_write_check_probe')}
     (base / 'inputs.json').write_text(json.dumps({'packages': packages, 'binaries': inputs}, indent=2) + '\n')
     disk, segments = make_image(base, 'usb.raw', DISK_BYTES, CLUSTER_BYTES)

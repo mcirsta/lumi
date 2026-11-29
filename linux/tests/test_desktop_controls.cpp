@@ -127,7 +127,7 @@ private slots:
     {
         QVERIFY(profile_.isValid()); originalPalette_ = qApp->palette();
         QString problem;
-        QCOMPARE(rufus::ConfigureApplicationStorage(profile_.filePath("rufus-linux"),true,problem),0);
+        QCOMPARE(rufus::ConfigureApplicationStorage(profile_.filePath("lumi"),true,problem),0);
         QCoreApplication::setAttribute(Qt::AA_DontUseNativeDialogs);
         QNetworkProxy::setApplicationProxy(QNetworkProxy::NoProxy);
     }
@@ -171,7 +171,7 @@ private slots:
         QVERIFY(putFile(core,"selected source"));
         QVERIFY(putFile(core+".sig","signature"));
         QVERIFY(putFile(cache.filePath("diskcopy.dll"),"resource"));
-        QVERIFY(putFile(cache.filePath("rufus.log"),"session"));
+        QVERIFY(putFile(cache.filePath("lumi.log"),"session"));
         QVERIFY(putFile(cache.filePath("rufus-2026.badblocks.log"),"report"));
         QVERIFY(putFile(cache.filePath("personal.iso"),"user image"));
         QVERIFY(putFile(cache.filePath("grub-2.12/personal.txt"),"user file"));
@@ -181,7 +181,7 @@ private slots:
         QCOMPARE(rufus::ClearApplicationResources({link},problem),0);
         QVERIFY(QFile::exists(core)); QVERIFY(!QFile::exists(core+".sig"));
         QVERIFY(!QFile::exists(cache.filePath("diskcopy.dll")));
-        for (const char* name : {"rufus.log","rufus-2026.badblocks.log","personal.iso","grub-2.12/personal.txt"})
+        for (const char* name : {"lumi.log","rufus-2026.badblocks.log","personal.iso","grub-2.12/personal.txt"})
             QVERIFY(QFile::exists(cache.filePath(QString::fromLatin1(name))));
     }
     void cacheDoesNotFollowLinks()

@@ -16,9 +16,10 @@ PolicyUpdateDialog::PolicyUpdateDialog(QWidget* parent) : QDialog(parent)
     setObjectName(QStringLiteral("policyUpdateDialog")); setWindowTitle(tr("Rufus update policy"));
     setWindowModality(Qt::WindowModal); setWindowFlag(Qt::WindowContextHelpButtonHint, false);
     auto* layout = new QVBoxLayout(this);
-    auto* description = new QLabel(tr("Check for Rufus Linux releases and refresh Secure Boot revocation lists from Rufus and Microsoft. "
+    auto* description = new QLabel(tr("Check for Lumi releases and refresh Secure Boot revocation lists from %1 and Microsoft. "
         "Application updates open the release page for installation with your package manager. "
-        "Newer DBX files are downloaded only after confirmation; firmware is not changed."),this);
+        "Newer DBX files are downloaded only after confirmation; firmware is not changed.")
+        .arg(QStringLiteral("Rufus")),this); // The lists come from Rufus's server.
     description->setWordWrap(true); layout->addWidget(description);
     layout->addWidget(new QLabel(tr("Check for policy updates:"),this));
     frequency_ = new QComboBox(this); frequency_->setObjectName(QStringLiteral("policyUpdateFrequency"));

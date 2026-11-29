@@ -38,16 +38,16 @@ def make_guest(args, base):
     run(['cmake', '--install', args.build], env=dict(os.environ, DESTDIR=str(root)))
     paths = (args.build / 'install_manifest.txt').read_text().splitlines()
     installed = {name: next(Path(path) for path in paths if Path(path).name == name)
-                 for name in ('rufus-linux', 'rufus-prepare-helper', 'rufus-syslinux', 'org.rufus.PrepareDevice.policy')}
-    policy = root / installed['org.rufus.PrepareDevice.policy'].relative_to('/')
+                 for name in ('lumi', 'lumi-helper', 'rufus-syslinux', 'io.github.mcirsta.Lumi.policy')}
+    policy = root / installed['io.github.mcirsta.Lumi.policy'].relative_to('/')
     action = ET.parse(policy).find('action')
     helper_path = action.find("annotate[@key='org.freedesktop.policykit.exec.path']").text
-    assert helper_path == str(installed['rufus-prepare-helper'])
+    assert helper_path == str(installed['lumi-helper'])
     assert action.find('defaults/allow_active').text == 'auth_admin', 'Authorization must not be cached'
     assert policy.parent == root / 'usr/share/polkit-1/actions', 'Build this packaged fixture with CMAKE_INSTALL_PREFIX=/usr'
     records = {str(path): digest(root / path.relative_to('/')) for path in installed.values()}
     (base / 'installed-files.json').write_text(json.dumps(records, indent=2) + '\n')
-    prepare.write(root, 'etc/rufus-installed-gui', str(installed['rufus-linux']) + '\n')
+    prepare.write(root, 'etc/rufus-installed-gui', str(installed['lumi']) + '\n')
     prepare.write(root, 'etc/rufus-installed-helper', helper_path + '\n')
     prepare.write(root, 'etc/rufus-installed-fixture', 'RUFUS-INSTALLED-TEST\n')
     prepare.write(root, 'etc/rufus-gpt-fixture', 'RUFUS-GPT-TEST\n')
@@ -97,7 +97,7 @@ def run_guest(args, base):
         assert marker in text, (marker, serial)
     for error in ('FAIL!', 'QFATAL', 'AddressSanitizer:', 'LeakSanitizer:', 'runtime error:'):
         assert error not in text, (error, serial)
-    assert (base / 'authorization.log').read_bytes().count(b'string "org.rufus.PrepareDevice"') == 2
+    assert (base / 'authorization.log').read_bytes().count(b'string "io.github.mcirsta.Lumi.prepare-device"') == 2
 
 
 def main():
@@ -121,7 +121,7 @@ def main():
     try:
         syslinux_alpine.prepare_source(args, base)
         packages = make_guest(args, base)
-        inputs = [args.alpine, args.build / 'rufus-linux', args.build / 'rufus-prepare-helper',
+        inputs = [args.alpine, args.build / 'lumi', args.build / 'lumi-helper',
                   args.build / 'test_prepare_device_guest', args.build / 'syslinux/rufus-syslinux']
         manifest = {'packages': packages, 'inputs': {str(path): digest(path) for path in inputs}}
         (base / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')

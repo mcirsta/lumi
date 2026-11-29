@@ -27,7 +27,7 @@ private slots:
     void cleanup()
     {
         QString problem;
-        QCOMPARE(rufus::ConfigureApplicationStorage(directory_.filePath(QStringLiteral("rufus-linux")), false, problem), 0);
+        QCOMPARE(rufus::ConfigureApplicationStorage(directory_.filePath(QStringLiteral("lumi")), false, problem), 0);
     }
     void startup()
     {
@@ -63,7 +63,7 @@ private slots:
     void portableNames_data()
     {
         QTest::addColumn<QString>("name"); QTest::addColumn<bool>("portable");
-        QTest::newRow("ordinary") << QStringLiteral("rufus-linux") << false;
+        QTest::newRow("ordinary") << QStringLiteral("lumi") << false;
         QTest::newRow("lowercase") << QStringLiteral("rufus-4.15p") << true;
         QTest::newRow("capital") << QStringLiteral("rufus-Portable") << true;
         QTest::newRow("alpha") << QStringLiteral("rufus-ALPHA") << false;
@@ -76,12 +76,12 @@ private slots:
         QVERIFY(location.isValid()); QString problem;
         QCOMPARE(rufus::ConfigureApplicationStorage(location.filePath(name), false, problem), 0);
         QCOMPARE(rufus::IsPortableApplication(), portable);
-        QCOMPARE(QFile::exists(location.filePath(QStringLiteral("rufus.ini"))), portable);
+        QCOMPARE(QFile::exists(location.filePath(QStringLiteral("lumi.ini"))), portable);
     }
     void windowsIniAndUserSettings()
     {
         QString problem;
-        QCOMPARE(rufus::ConfigureApplicationStorage(directory_.filePath(QStringLiteral("rufus-linux")), false, problem), 0);
+        QCOMPARE(rufus::ConfigureApplicationStorage(directory_.filePath(QStringLiteral("lumi")), false, problem), 0);
         {
             rufus::ApplicationSettings normal;
             normal.setValue(QStringLiteral("ExpertMode"), false);
@@ -89,13 +89,13 @@ private slots:
         }
         QTemporaryDir portable;
         QVERIFY(portable.isValid());
-        QFile ini(portable.filePath(QStringLiteral("rufus.ini")));
+        QFile ini(portable.filePath(QStringLiteral("lumi.ini")));
         QVERIFY(ini.open(QIODevice::WriteOnly));
         const QByteArray windows = "ExpertMode=1\nPersistentLog=0\ndisablerufusmbr=0\nWindowsUserExperienceOptions=0x001f0002\nUseExtVersion=0x4\nUnknownWindowsOption=7\n";
         QCOMPARE(ini.write(windows), windows.size()); ini.close();
-        QCOMPARE(rufus::ConfigureApplicationStorage(portable.filePath(QStringLiteral("rufus-linux")), false, problem), 0);
+        QCOMPARE(rufus::ConfigureApplicationStorage(portable.filePath(QStringLiteral("lumi")), false, problem), 0);
         QVERIFY(rufus::IsPortableApplication());
-        QCOMPARE(rufus::ApplicationFilesDirectory(), portable.filePath(QStringLiteral("rufus_files")));
+        QCOMPARE(rufus::ApplicationFilesDirectory(), portable.filePath(QStringLiteral("lumi_files")));
         QCOMPARE(rufus::ApplicationReportDirectory(), rufus::ApplicationFilesDirectory());
         {
             rufus::ApplicationSettings settings;
@@ -112,26 +112,26 @@ private slots:
         QVERIFY(written.contains("UnknownWindowsOption=7"));
         QCOMPARE(rufus::ResetUserApplicationSettings(), 0);
         QVERIFY(rufus::ApplicationSettings().value(QStringLiteral("ExpertMode"), false).toBool());
-        QCOMPARE(rufus::ConfigureApplicationStorage(directory_.filePath(QStringLiteral("rufus-linux")), false, problem), 0);
+        QCOMPARE(rufus::ConfigureApplicationStorage(directory_.filePath(QStringLiteral("lumi")), false, problem), 0);
         QVERIFY(!rufus::ApplicationSettings().contains(QStringLiteral("ExpertMode")));
         QVERIFY(!rufus::ApplicationSettings().contains(QStringLiteral("DisableRufusMbr")));
         // Old Linux key spellings/types are retained in the user profile.
         { rufus::ApplicationSettings normal; normal.setValue(QStringLiteral("DisableRufusMbr"), true); }
-        QSettings original(QSettings::IniFormat, QSettings::UserScope, "Rufus", "Linux");
+        QSettings original(QSettings::IniFormat, QSettings::UserScope, "Lumi", "Lumi");
         QVERIFY(original.value(QStringLiteral("DisableRufusMbr"), false).toBool());
     }
     void portableFailure()
     {
         QTemporaryDir location; QVERIFY(location.isValid());
-        QVERIFY(QDir().mkdir(location.filePath(QStringLiteral("rufus.ini"))));
+        QVERIFY(QDir().mkdir(location.filePath(QStringLiteral("lumi.ini"))));
         QString problem;
-        QVERIFY(rufus::ConfigureApplicationStorage(location.filePath(QStringLiteral("rufus-linux")), true, problem) != 0);
+        QVERIFY(rufus::ConfigureApplicationStorage(location.filePath(QStringLiteral("lumi")), true, problem) != 0);
         QVERIFY(!problem.isEmpty()); QVERIFY(!rufus::IsPortableApplication());
     }
     void logsKeepCompleteSessions()
     {
         QTemporaryDir location; QVERIFY(location.isValid());
-        const QString path = location.filePath(QStringLiteral("rufus.log"));
+        const QString path = location.filePath(QStringLiteral("lumi.log"));
         QString problem;
         rufus::ApplicationLog first;
         QVERIFY(first.append(QStringLiteral("first")));
@@ -158,7 +158,7 @@ private slots:
         QCOMPARE(owner.readLine(), QByteArray("locked\n"));
         QString problem;
         rufus::ApplicationInstance second(runtime.path());
-        QVERIFY(!second.acquire(0, problem)); QVERIFY(problem.contains(QStringLiteral("Another Rufus")));
+        QVERIFY(!second.acquire(0, problem)); QVERIFY(problem.contains(QStringLiteral("Another Lumi")));
         QElapsedTimer wait; wait.start();
         QVERIFY2(second.acquire(20, problem), qPrintable(problem));
         QVERIFY(wait.elapsed() >= 100);

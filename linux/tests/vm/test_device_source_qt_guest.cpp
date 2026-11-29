@@ -48,9 +48,9 @@ int main(int argc, char** argv)
     }
     caller = true;
     QString problem;
-    require(rufus::ConfigureApplicationStorage(QStringLiteral("/run/caller-home/rufus-linux"), true, problem) == 0, "private settings");
+    require(rufus::ConfigureApplicationStorage(QStringLiteral("/run/caller-home/lumi"), true, problem) == 0, "private settings");
     rufus::SelectionController controller;
-    controller.configureDeviceOperations(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    controller.configureDeviceOperations(QStringLiteral("/usr/bin/lumi-helper"));
     controller.setDiscovery({device}, {});
     QSignalSpy logs(&controller, &rufus::SelectionController::logMessage);
     QElapsedTimer timer; timer.start();
@@ -68,7 +68,7 @@ int main(int argc, char** argv)
         require(read("/run/format-launches").isEmpty(), "optical uses one UDisks acquisition without helper authorization");
     } else if (command == QLatin1String("restore")) {
         controller.writer().setConnection(QDBusConnection::systemBus());
-        controller.writer().setHelper(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+        controller.writer().setHelper(QStringLiteral("/usr/bin/lumi-helper"));
         controller.setBootType(BT_IMAGE);
         controller.selectImage(QStringLiteral("/mapped-child.vhdx"));
         while (controller.isAnalyzing()) { QCoreApplication::processEvents(); require(timer.elapsed() < 120000, "mapped source analysis"); usleep(1000); }

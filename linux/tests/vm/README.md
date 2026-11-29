@@ -379,7 +379,7 @@ privileged Syslinux-installer test. Linux treats clearing/readback/sync failure
 as fatal, including the backup-GPT area where Win32 permits a warning.
 
 For CP12k's complete production-helper job, use `--helper` and also build
-`rufus-prepare-helper`:
+`lumi-helper`:
 
 ```sh
 PYTHONPATH=linux/tests python3 linux/tests/vm/mbr.py \
@@ -457,8 +457,8 @@ other architectures and physical firmware are not qualified by this test.
 `installed.py` stages the complete CMake installation into a disposable guest,
 including the actual policy without rewriting its helper path. Configure a
 separate build with the distribution prefix `/usr`, the existing upstream wimlib
-and Syslinux sources, and `RUFUS_BUILD_VM_TEST=ON`. Build `rufus-linux`,
-`rufus-prepare-helper`, `rufus-syslinux`, `test_prepare_device_guest`,
+and Syslinux sources, and `RUFUS_BUILD_VM_TEST=ON`. Build `lumi`,
+`lumi-helper`, `rufus-syslinux`, `test_prepare_device_guest`,
 `test_usb_guest` and `check_usb_mount` with Ninja's default parallelism.
 
 ```sh
@@ -497,7 +497,7 @@ repeating the installed-GUI/authorization guest.
 
 ## Production device preparation
 
-`helper.py --device` runs `rufus-prepare-helper` and its actual Qt process controller
+`helper.py --device` runs `lumi-helper` and its actual Qt process controller
 with real authorization and root-side UDisks/kernel validation:
 
 ```sh
@@ -1140,7 +1140,7 @@ complete client/helper operation on a 64-MiB emulated USB with 128-KiB clusters.
 
 ```sh
 cmake -S linux -B /tmp/rufus-linux-qt6-build -DRUFUS_BUILD_VM_TEST=ON
-cmake --build /tmp/rufus-linux-qt6-build --target test_mbr_handoff_guest prepare_exfat_probe rufus-prepare-helper udisks_fixture partition_image_probe
+cmake --build /tmp/rufus-linux-qt6-build --target test_mbr_handoff_guest prepare_exfat_probe lumi-helper udisks_fixture partition_image_probe
 python3 linux/tests/vm/mbr.py --build /tmp/rufus-linux-qt6-build --kernel 6.18.52-1-cachyos-lts --accel tcg --exfat-helper /tmp/rufus-exfat-helper
 cmake -S linux -B /tmp/rufus-linux-qt6-build -DRUFUS_BUILD_VM_TEST=OFF
 ```
@@ -1226,7 +1226,7 @@ removed automatically, including after failure; logs, manifests and hashes stay.
 ### Non-bootable MBR/FAT16 and FAT32 helper qualification (CP16k)
 
 This extends CP16f's source-free guest with the plain MBR helper operations.
-Build `rufus-prepare-helper`, `prepare_exfat_probe`, `test_mbr_handoff_guest`,
+Build `lumi-helper`, `prepare_exfat_probe`, `test_mbr_handoff_guest`,
 `udisks_fixture` and `partition_image_probe` with `RUFUS_BUILD_VM_TEST=ON`.
 Use an installed kernel with matching modules and a new output directory:
 
@@ -1361,7 +1361,7 @@ CP16q, with the existing one-authorization/finalization rules unchanged.
 ### SFD/FAT32 complete helper job (CP16q)
 
 With `RUFUS_BUILD_VM_TEST=ON`, build `test_mbr_handoff_guest`, `udisks_fixture`,
-`partition_image_probe`, `rufus-prepare-helper` and `prepare_exfat_probe`:
+`partition_image_probe`, `lumi-helper` and `prepare_exfat_probe`:
 
 ```sh
 python3 linux/tests/vm/mbr.py --build /tmp/rufus-linux-qt6-build --kernel 6.18.52-1-cachyos-lts --accel tcg --sfd-helper /tmp/rufus-sfd-helper
@@ -1819,7 +1819,7 @@ after helper/launcher exit. Host readback checks the active `0x07` main and
 inactive `0xEF` tail, zero boot code/signature, exact extents, NTFS/exFAT metadata
 and consistency, and equality with the embedded payload. No external ISO is used.
 
-Build `rufus-prepare-helper`, `prepare_exfat_probe`, `test_mbr_handoff_guest` and
+Build `lumi-helper`, `prepare_exfat_probe`, `test_mbr_handoff_guest` and
 `udisks_fixture` with VM targets ON. Repeat both commands with the sanitizer
 build for ASan/UBSan/leak checks. The recipe removes its 64-MiB USB, extracted
 volume and guest tree even on failure; restore VM targets OFF afterward. These
@@ -1828,7 +1828,7 @@ controlled UDisks metadata, not desktop polkit or firmware-boot qualification.
 
 ### CP19d2b: complete FreeDOS helper jobs
 
-With `RUFUS_BUILD_VM_TEST=ON`, build `rufus-prepare-helper`,
+With `RUFUS_BUILD_VM_TEST=ON`, build `lumi-helper`,
 `prepare_extract_probe`, `test_mbr_handoff_guest`, `udisks_fixture`,
 `partition_image_probe` and `dos_locale_reference`. Run:
 
@@ -1901,7 +1901,7 @@ the guest after it verifies failure. No production fault controls are added.
 
 ```sh
 cmake -S linux -B /tmp/rufus-linux-qt6-build -DRUFUS_BUILD_VM_TEST=ON
-cmake --build /tmp/rufus-linux-qt6-build --target rufus-prepare-helper \
+cmake --build /tmp/rufus-linux-qt6-build --target lumi-helper \
   prepare_syslinux_probe test_mbr_handoff_guest udisks_fixture partition_image_probe
 python3 linux/tests/vm/mbr.py --build /tmp/rufus-linux-qt6-build \
   --kernel 6.18.52-1-cachyos-lts --accel tcg --syslinux6-helper --fat-bits 32 \
@@ -1927,7 +1927,7 @@ not test a desktop password dialog or change host privileges.
 CP20l extends the same MBR helper fixture with `--syslinux6-helper
 --syslinux-ntfs ntfs|lowntfs-3g`. Enable `RUFUS_BUILD_VM_TEST=ON` before building;
 old binaries left from a previously enabled build are not current test targets.
-Build `rufus-prepare-helper`, `prepare_syslinux_probe`, `test_mbr_handoff_guest`,
+Build `lumi-helper`, `prepare_syslinux_probe`, `test_mbr_handoff_guest`,
 `udisks_fixture`, `partition_image_probe` and `rufus-extlinux` in the main tree.
 Use the verified 6.04-pre1 source as `RUFUS_SYSLINUX_UPSTREAM`.
 
@@ -2028,7 +2028,7 @@ and holds exit to check completion ordering. No host authorization, mount or
 physical device is involved.
 
 ```sh
-cmake --build /tmp/rufus-linux-qt6-build --target rufus-prepare-helper \
+cmake --build /tmp/rufus-linux-qt6-build --target lumi-helper \
   prepare_syslinux_probe test_mbr_handoff_guest udisks_fixture \
   iso_write_check_probe syslinux_scan_probe rufus-extlinux
 python3 linux/tests/vm/mbr.py --build /tmp/rufus-linux-qt6-build \
@@ -2121,7 +2121,7 @@ removed on success/failure; logs, manifests, screen text and hashes remain.
 
 ## Standalone GRUB2 ext2/ext3 helper (CP21k2)
 
-Build `rufus-prepare-helper`, `prepare_exfat_probe`, `test_mbr_handoff_guest`,
+Build `lumi-helper`, `prepare_exfat_probe`, `test_mbr_handoff_guest`,
 `udisks_fixture` and `partition_image_probe` with `RUFUS_BUILD_VM_TEST=ON`.
 Run both formats in separate new output directories:
 
@@ -2166,7 +2166,7 @@ no physical USB, desktop polkit agent or OS installation is exercised.
 
 ## GRUB ISO helper and compatible BIOS boot (CP21w)
 
-Build `rufus-prepare-helper`, `prepare_exfat_probe`, `test_mbr_handoff_guest`,
+Build `lumi-helper`, `prepare_exfat_probe`, `test_mbr_handoff_guest`,
 `udisks_fixture` and `partition_image_probe` with `RUFUS_BUILD_VM_TEST=ON`.
 Extract the pinned Ubuntu package below as test data, without installing it:
 
@@ -2300,7 +2300,7 @@ subsequent GUI checkpoint. No Windows customization qualification is added.
 
 ## Windows BIOS/dual NTFS creation (CP22d2a)
 
-Build `test_mbr_handoff_guest`, `udisks_fixture`, `rufus-prepare-helper`,
+Build `test_mbr_handoff_guest`, `udisks_fixture`, `lumi-helper`,
 `partition_image_probe`, `wim_fixture` and `uefi_handoff_fixture` with the existing
 CMake VM-test configuration. Use the upstream WIM input and existing mkntfs
 configuration. The creation fixture requires no real Windows ISO:
@@ -2676,7 +2676,7 @@ python3 -B linux/tests/vm/mbr.py --build /tmp/rufus-cp22n45-linux \
     --kernel 7.2.8-arch1-2 --accel tcg --grub4dos-helper /tmp/rufus-cp22n45-native
 ```
 
-Build rufus-prepare-helper, test_mbr_handoff_guest, prepare_exfat_probe,
+Build lumi-helper, test_mbr_handoff_guest, prepare_exfat_probe,
 udisks_fixture and partition_image_probe with RUFUS_BUILD_VM_TEST=ON first. The
 recipe retains the complete native job, one simulated authorization, durable
 completion/cleanup and exact readback, then boots the unchanged media via its
@@ -2846,7 +2846,7 @@ python3 -B linux/tests/vm/mbr.py --build <build-directory> \
     --mkisofs <mkisofs-path> <output-directory>
 ```
 
-Build test_mbr_handoff_guest, udisks_fixture, rufus-prepare-helper and
+Build test_mbr_handoff_guest, udisks_fixture, lumi-helper and
 prepare_exfat_probe with RUFUS_BUILD_VM_TEST=ON. Repeat with ASan/UBSan builds;
 keep leak detection enabled. The recipe constructs its own small ISO containing
 unchanged original grldr, menu.lst, image-marker and an 8193-byte payload. No
@@ -3128,7 +3128,7 @@ native installer without installing it on the host:
 ```sh
 cmake -S rufus/linux/probes/syslinux -B .rufus-test-artifacts/cp24d/syslinux-build -G Ninja -DSYSLINUX_SOURCE_DIR=/home/marius/proj/lufus/.rufus-test-artifacts/deps/syslinux-6.04-pre1 -DBUILD_TESTING=OFF
 cmake --build .rufus-test-artifacts/cp24d/syslinux-build --target rufus-syslinux
-cmake --build BUILD --target test_mbr_handoff_guest compressed_helper_guest_probe rufus-prepare-helper udisks_fixture
+cmake --build BUILD --target test_mbr_handoff_guest compressed_helper_guest_probe lumi-helper udisks_fixture
 ulimit -c 0
 python rufus/linux/tests/vm/mbr.py --build BUILD --kernel 6.18.55-2-cachyos-lts --accel tcg --compressed-raw-helper --upstream .rufus-test-artifacts/deps/syslinux-6.04-pre1 --installer .rufus-test-artifacts/cp24d/syslinux-build/syslinux/rufus-syslinux NEW_OUTPUT
 ```
@@ -3185,7 +3185,7 @@ Use --compressed-qt-helper with the CP24d recipe/qualified native installer to a
 one ordinary SELECT/START/controller job after its 25 direct/helper regressions:
 
 ```sh
-cmake --build BUILD --target test_compressed_qt_guest test_mbr_handoff_guest compressed_helper_guest_probe rufus-prepare-helper
+cmake --build BUILD --target test_compressed_qt_guest test_mbr_handoff_guest compressed_helper_guest_probe lumi-helper
 ulimit -c 0
 python rufus/linux/tests/vm/mbr.py --build BUILD --kernel 6.18.55-2-cachyos-lts --accel tcg --compressed-qt-helper --upstream .rufus-test-artifacts/deps/syslinux-6.04-pre1 --installer .rufus-test-artifacts/cp24d/syslinux-build/syslinux/rufus-syslinux NEW_OUTPUT
 ```
@@ -3218,7 +3218,7 @@ pass in both variants. Preserve user sources/Mac USB; no Windows install matrix.
 ## CP25c — XZ helper, actual kernel claim and bootable readback (2026-10-18)
 
 ```sh
-cmake --build BUILD --target test_mbr_handoff_guest compressed_helper_guest_probe rufus-prepare-helper
+cmake --build BUILD --target test_mbr_handoff_guest compressed_helper_guest_probe lumi-helper
 ulimit -c 0
 python rufus/linux/tests/vm/mbr.py --build BUILD --kernel 6.18.55-2-cachyos-lts --accel tcg --xz-raw-helper --upstream .rufus-test-artifacts/deps/syslinux-6.04-pre1 --installer .rufus-test-artifacts/cp24d/syslinux-build/syslinux/rufus-syslinux NEW_OUTPUT
 ```
@@ -3250,7 +3250,7 @@ large files/trees on success or failure; preserve user sources and the Mac USB.
 ## CP25d — ordinary gzip and XZ Qt controller creation (2026-10-18)
 
 ```sh
-cmake --build BUILD --target test_compressed_qt_guest test_mbr_handoff_guest compressed_helper_guest_probe rufus-prepare-helper
+cmake --build BUILD --target test_compressed_qt_guest test_mbr_handoff_guest compressed_helper_guest_probe lumi-helper
 ulimit -c 0
 python rufus/linux/tests/vm/mbr.py --build BUILD --kernel 6.18.55-2-cachyos-lts --accel tcg --xz-qt-helper --upstream .rufus-test-artifacts/deps/syslinux-6.04-pre1 --installer .rufus-test-artifacts/cp24d/syslinux-build/syslinux/rufus-syslinux NEW_OUTPUT
 ```
@@ -3277,7 +3277,7 @@ Source/private-root hashes, diagnostics, controller markers and boot output rema
 ## CP26c — BZIP2 native guest helper with retained gzip/XZ regressions (2026-10-18)
 
 ```sh
-cmake --build BUILD --target test_mbr_handoff_guest test_compressed_qt_guest compressed_helper_guest_probe rufus-prepare-helper
+cmake --build BUILD --target test_mbr_handoff_guest test_compressed_qt_guest compressed_helper_guest_probe lumi-helper
 ulimit -c 0
 python rufus/linux/tests/vm/mbr.py --build BUILD --kernel 6.18.55-2-cachyos-lts --accel tcg --bzip2-raw-helper --upstream .rufus-test-artifacts/deps/syslinux-6.04-pre1 --installer .rufus-test-artifacts/cp24d/syslinux-build/syslinux/rufus-syslinux NEW_OUTPUT
 ```
@@ -3309,7 +3309,7 @@ small evidence, then remove all roots/images/archives/trees/private parents.
 ## CP26d — full-size ordinary BZIP2 Qt creation (2026-10-18)
 
 ```sh
-cmake --build BUILD --target test_mbr_handoff_guest test_compressed_qt_guest rufus-prepare-helper
+cmake --build BUILD --target test_mbr_handoff_guest test_compressed_qt_guest lumi-helper
 ulimit -c 0
 python rufus/linux/tests/vm/mbr.py --build BUILD --kernel 6.18.55-2-cachyos-lts --accel tcg --bzip2-qt-helper --upstream .rufus-test-artifacts/deps/syslinux-6.04-pre1 --installer .rufus-test-artifacts/cp24d/syslinux-build/syslinux/rufus-syslinux NEW_OUTPUT
 ```
@@ -3341,7 +3341,7 @@ and private parents. No user source or physical recovery USB is touched.
 ## CP27c — focused LZMA source/helper/kernel qualification (2026-10-18)
 
 ```sh
-cmake --build BUILD --target test_mbr_handoff_guest compressed_helper_guest_probe rufus-prepare-helper
+cmake --build BUILD --target test_mbr_handoff_guest compressed_helper_guest_probe lumi-helper
 ulimit -c 0
 python rufus/linux/tests/vm/mbr.py --build BUILD --kernel 6.18.55-2-cachyos-lts --accel tcg --lzma-raw-helper --upstream .rufus-test-artifacts/deps/syslinux-6.04-pre1 --installer .rufus-test-artifacts/cp24d/syslinux-build/syslinux/rufus-syslinux NEW_OUTPUT
 ```
@@ -3372,7 +3372,7 @@ private parents; retain builds for the next ordinary GUI qualification.
 ## CP27d — full-size ordinary LZMA Qt creation (2026-10-18)
 
 ```sh
-cmake --build BUILD --target test_mbr_handoff_guest test_compressed_qt_guest rufus-prepare-helper
+cmake --build BUILD --target test_mbr_handoff_guest test_compressed_qt_guest lumi-helper
 ulimit -c 0
 python rufus/linux/tests/vm/mbr.py --build BUILD --kernel 6.18.55-2-cachyos-lts --accel tcg --lzma-qt-helper --upstream .rufus-test-artifacts/deps/syslinux-6.04-pre1 --installer .rufus-test-artifacts/cp24d/syslinux-build/syslinux/rufus-syslinux NEW_OUTPUT
 ```
@@ -3442,7 +3442,7 @@ Export small evidence and delete owned disks/archives/roots/tmpfs parents.
 ## CP29d — real guest ZIP helper recipe
 
 Build `test_mbr_handoff_guest`, `compressed_helper_guest_probe`,
-`rufus-prepare-helper` and `udisks_fixture` with Ninja's default parallelism.
+`lumi-helper` and `udisks_fixture` with Ninja's default parallelism.
 Run the mutually exclusive recipe on a new output directory:
 
 ```sh
@@ -3462,7 +3462,7 @@ ordinary GUI ZIP creation remains a separate gate.
 ## CP29e — ordinary ZIP Qt controller recipe
 
 Build `test_mbr_handoff_guest`, `test_compressed_qt_guest`,
-`rufus-prepare-helper` and `udisks_fixture` with Ninja's default parallelism.
+`lumi-helper` and `udisks_fixture` with Ninja's default parallelism.
 Run `mbr.py --zip-qt-helper` with the same pinned kernel, Syslinux source and
 installer options as CP29d, using a new output directory. This mutually
 exclusive recipe keeps five seed and five raw helper jobs, then makes a
@@ -3552,7 +3552,7 @@ report one validation failure and wait at the unanswered continue prompt. No
 Windows application or installation runs. No network or host block device is used.
 
 ```sh
-cmake --build BUILD --target test_mbr_handoff_guest test_native_format_qt_guest rufus-prepare-helper uefi_handoff_fixture partition_image_probe udisks_fixture
+cmake --build BUILD --target test_mbr_handoff_guest test_native_format_qt_guest lumi-helper uefi_handoff_fixture partition_image_probe udisks_fixture
 python3 linux/tests/vm/mbr.py --build BUILD --kernel KERNEL --accel tcg \
   --runtime-validation --mkisofs /absolute/path/to/mkisofs NEW_OUTPUT
 ```

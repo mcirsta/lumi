@@ -79,7 +79,7 @@ void runOldBiosCases(const rufus::PrepareImageRequest& base, const QString& rawP
         request.volumeId = filesystem == FS_NTFS ? 0 : 0x1234abcd;
         request.clusterSize = filesystem == FS_FAT16 ? 2048 : filesystem == FS_FAT32 ? 512 : 4096;
         resetOldBiosMarkers(); publishTargetMount(rawObjects, request, {}, rawPartition);
-        rufus::PrepareImageProcess process(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+        rufus::PrepareImageProcess process(QStringLiteral("/usr/bin/lumi-helper"));
         QSignalSpy done(&process, &rufus::PrepareImageProcess::finished);
         QSignalSpy logs(&process, &rufus::PrepareImageProcess::logMessage);
         require(process.start(request), "old-BIOS complete helper job");

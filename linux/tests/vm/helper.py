@@ -92,7 +92,7 @@ exec /usr/bin/lowntfs-3g-native "$@"
     prepare.configure_guest(root, args.build / 'test_usb_guest')
     binaries = ['test_gpt_guest', 'test_helper_guest']
     if args.device:
-        binaries += ['rufus-prepare-helper', 'prepare_helper_probe', 'test_prepare_device_guest']
+        binaries += ['lumi-helper', 'prepare_helper_probe', 'test_prepare_device_guest']
     if args.extract:
         binaries.append('prepare_extract_probe')
     if args.ntfs:
@@ -151,12 +151,12 @@ trap '' TERM
 echo "$$ $PPID" > /run/rufus-formatter.pid
 exec /usr/bin/sleep 60
 ''', 0o755)
-        policy = (args.build / 'org.rufus.PrepareDevice.policy').read_text()
+        policy = (args.build / 'io.github.mcirsta.Lumi.policy').read_text()
         policy = re.sub(r'(<annotate key="org.freedesktop.policykit.exec.path">)[^<]+',
-                        r'\g<1>/opt/rufus/rufus-prepare-helper', policy)
-        prepare.write(root, 'usr/share/polkit-1/actions/org.rufus.PrepareDevice.policy', policy)
-        probe_policy = policy.replace('org.rufus.PrepareDevice', 'org.rufus.PrepareProbe')
-        probe_policy = probe_policy.replace('/opt/rufus/rufus-prepare-helper', '/opt/rufus/prepare_helper_probe')
+                        r'\g<1>/opt/rufus/lumi-helper', policy)
+        prepare.write(root, 'usr/share/polkit-1/actions/io.github.mcirsta.Lumi.policy', policy)
+        probe_policy = policy.replace('io.github.mcirsta.Lumi.prepare-device', 'org.rufus.PrepareProbe')
+        probe_policy = probe_policy.replace('/opt/rufus/lumi-helper', '/opt/rufus/prepare_helper_probe')
         prepare.write(root, 'usr/share/polkit-1/actions/org.rufus.PrepareProbe.policy', probe_policy)
         if args.ntfs:
             boot_policy = probe_policy.replace('org.rufus.PrepareProbe', 'org.rufus.PrepareBootProbe')
@@ -367,7 +367,7 @@ def main():
         if not (args.build / name).is_file():
             parser.error('Build RUFUS_BUILD_VM_TEST=ON first: ' + name)
     if args.device:
-        for name in ('rufus-prepare-helper', 'prepare_helper_probe', 'test_prepare_device_guest', 'org.rufus.PrepareDevice.policy'):
+        for name in ('lumi-helper', 'prepare_helper_probe', 'test_prepare_device_guest', 'io.github.mcirsta.Lumi.policy'):
             if not (args.build / name).is_file():
                 parser.error('Build the native helper targets first: ' + name)
     if args.extract and not (args.build / 'prepare_extract_probe').is_file():
@@ -400,7 +400,7 @@ def qualify_guest(args, base, packages):
     inputs = [base / name for name in ('vmlinuz', 'initramfs.cpio', 'system.raw', 'usb.raw')]
     inputs += [args.build / name for name in ('test_helper_guest', 'test_gpt_guest')]
     if args.device:
-        inputs += [args.build / name for name in ('rufus-prepare-helper', 'prepare_helper_probe', 'test_prepare_device_guest')]
+        inputs += [args.build / name for name in ('lumi-helper', 'prepare_helper_probe', 'test_prepare_device_guest')]
     if args.extract:
         inputs.append(args.build / 'prepare_extract_probe')
         inputs += list((base / 'fixtures').glob('*.iso'))

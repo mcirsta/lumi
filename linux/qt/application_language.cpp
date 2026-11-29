@@ -110,6 +110,15 @@ QString originalKey(const QString& source, bool& uppercase)
     return {};
 }
 
+// Lumi's name in every UI string, translated or not. Sources keep Rufus's
+// English so catalog lookups still match. Attribution passes "Rufus" as an
+// argument after translation, so it is not renamed. Inflected forms stay.
+QString productName(const QString& text)
+{
+    static const QRegularExpression rufus(QStringLiteral("\\bRufus\\b"), QRegularExpression::UseUnicodePropertiesOption);
+    return QString(text).replace(rufus, QStringLiteral("Lumi"));
+}
+
 class ApplicationTranslator final : public QTranslator
 {
 public:
@@ -117,13 +126,19 @@ public:
     bool isEmpty() const override { return false; }
     QString translate(const char*, const char* source, const char*, int n) const override
     {
-        if (source == nullptr || (current == 0 && !external)) return {};
+        if (source == nullptr) return {};
         const QString text = QString::fromUtf8(source);
-        if (text == QLatin1String("%n device(s) found")) {
-            const QString result = catalog.translate(current, n == 1 ? QStringLiteral("%1 device found") : QStringLiteral("%1 devices found"));
-            return result.isEmpty() ? QString() : QString(result).replace(QStringLiteral("%1"), QStringLiteral("%n"));
+        QString result;
+        if (current != 0 || external) {
+            if (text == QLatin1String("%n device(s) found")) {
+                result = catalog.translate(current, n == 1 ? QStringLiteral("%1 device found") : QStringLiteral("%1 devices found"));
+                if (!result.isEmpty()) result.replace(QStringLiteral("%1"), QStringLiteral("%n"));
+            } else
+                result = catalog.translate(current, text);
         }
-        return catalog.translate(current, text);
+        const QString named = productName(result.isEmpty() ? text : result);
+        // An unchanged English source lets Qt use it directly, as before.
+        return result.isEmpty() && named == text ? QString() : named;
     }
     LocaleCatalog catalog;
     int current = 0;
@@ -409,13 +424,13 @@ bool InitializeApplicationLanguage(const QString& executable, const QString& req
 {
     problem.clear();
     auto& active = applicationTranslator();
-    const QString external = QFileInfo(executable).dir().filePath(QStringLiteral("rufus.loc"));
+    const QString external = QFileInfo(executable).dir().filePath(QStringLiteral("lumi.loc"));
     if (QFileInfo::exists(external)) {
         QFile file(external); LocaleCatalog catalog;
         const QFileInfo info(external);
         const bool regularCatalog = info.isFile() && info.size() >= 1024 && info.size() <= maximumCatalogBytes;
         if (!regularCatalog || !file.open(QIODevice::ReadOnly) || !catalog.load(file.read(maximumCatalogBytes + 1), problem)) {
-            if (problem.isEmpty()) problem = QStringLiteral("Cannot read the adjacent rufus.loc language catalog.");
+            if (problem.isEmpty()) problem = QStringLiteral("Cannot read the adjacent lumi.loc language catalog.");
             return false;
         }
         catalog.useSourceTexts(active.catalog);

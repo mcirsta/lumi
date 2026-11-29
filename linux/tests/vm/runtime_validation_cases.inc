@@ -94,7 +94,7 @@ void runRuntimeValidationCases(const rufus::PrepareImageRequest& base)
     publishTargetMount(rawObjects, conflict, {}, rawPartition);
     for (const char* marker : {"/run/format-launches", "/run/format-exit-held"}) QFile::remove(QString::fromLatin1(marker));
     const QByteArray before = diskDigest();
-    rufus::PrepareImageProcess helper(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    rufus::PrepareImageProcess helper(QStringLiteral("/usr/bin/lumi-helper"));
     QSignalSpy done(&helper, &rufus::PrepareImageProcess::finished);
     require(helper.start(conflict), "conflict helper start");
     QElapsedTimer deadline; deadline.start();

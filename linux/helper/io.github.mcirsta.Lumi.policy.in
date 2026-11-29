@@ -2,22 +2,22 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
 "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
-  <action id="org.rufus.PrepareDevice">
-    <description>Prepare a USB device with Rufus</description>
+  <action id="io.github.mcirsta.Lumi.prepare-device">
+    <description>Prepare a USB device with Lumi</description>
     <message>Authentication is required to prepare the selected USB device</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>auth_admin</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">@CMAKE_INSTALL_FULL_LIBEXECDIR@/rufus-prepare-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">@CMAKE_INSTALL_FULL_LIBEXECDIR@/lumi-helper</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">--device</annotate>
   </action>
-  <action id="org.rufus.SaveDevice">
-    <description>Save a USB device with Rufus</description>
+  <action id="io.github.mcirsta.Lumi.save-device">
+    <description>Save a USB device with Lumi</description>
     <message>Authentication is required to unmount and read the selected USB device</message>
     <defaults><allow_any>auth_admin</allow_any><allow_inactive>auth_admin</allow_inactive><allow_active>auth_admin</allow_active></defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">@CMAKE_INSTALL_FULL_LIBEXECDIR@/rufus-prepare-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">@CMAKE_INSTALL_FULL_LIBEXECDIR@/lumi-helper</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">--save-device</annotate>
   </action>
 </policyconfig>

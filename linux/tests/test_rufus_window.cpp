@@ -138,7 +138,7 @@ private slots:
 
     void init()
     {
-        QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Rufus"), QStringLiteral("Linux")).clear();
+        QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Lumi"), QStringLiteral("Lumi")).clear();
         controller_ = std::make_unique<rufus::SelectionController>();
         window_ = std::make_unique<rufus::MainWindow>(*controller_);
         deviceCombo_ = window_->findChild<QComboBox*>(QStringLiteral("deviceCombo"));
@@ -158,7 +158,7 @@ private slots:
         window_.reset();
         controller_.reset();
         QString problem;
-        QCOMPARE(rufus::ConfigureApplicationStorage(profile_.filePath(QStringLiteral("rufus-linux")), false, problem), 0);
+        QCOMPARE(rufus::ConfigureApplicationStorage(profile_.filePath(QStringLiteral("lumi")), false, problem), 0);
     }
 
     void oldBiosChoice()
@@ -1203,7 +1203,7 @@ private slots:
 
     void saveDevicePickerOffersDiskFormatsWithoutAnInputImage()
     {
-        QSettings settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Rufus"), QStringLiteral("Linux"));
+        QSettings settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Lumi"), QStringLiteral("Lumi"));
         const QVariant previous = settings.value(QStringLiteral("PreferredSaveImageType"));
         settings.setValue(QStringLiteral("PreferredSaveImageType"), QStringLiteral("vhdx"));
         auto* save = window_->findChild<QToolButton*>(QStringLiteral("saveDeviceButton"));
@@ -1262,11 +1262,11 @@ private slots:
         QFileDialog* dialog = window_->findChild<QFileDialog*>(QStringLiteral("saveLogDialog"));
         QVERIFY(dialog && dialog->isVisible());
         dialog->setDirectory(directory.path());
-        dialog->selectFile(QStringLiteral("rufus.log"));
+        dialog->selectFile(QStringLiteral("lumi.log"));
         QDialogButtonBox* buttons = dialog->findChild<QDialogButtonBox*>();
         QVERIFY(buttons && buttons->button(QDialogButtonBox::Save));
         QTest::mouseClick(buttons->button(QDialogButtonBox::Save), Qt::LeftButton);
-        QFile output(directory.filePath(QStringLiteral("rufus.log")));
+        QFile output(directory.filePath(QStringLiteral("lumi.log")));
         QTRY_VERIFY_WITH_TIMEOUT(output.exists(), uiTimeoutMs);
         QVERIFY(output.open(QIODevice::ReadOnly));
         QCOMPARE(output.readAll(), expected);
@@ -1316,7 +1316,7 @@ private slots:
         QVERIFY(!dialog->isVisible());
         controller_->logMessage(QStringLiteral("CP59 session one"));
         QVERIFY(window_->close());
-        const QString path = QDir(rufus::ApplicationFilesDirectory()).filePath(QStringLiteral("rufus.log"));
+        const QString path = QDir(rufus::ApplicationFilesDirectory()).filePath(QStringLiteral("lumi.log"));
         QFile output(path); QVERIFY(output.open(QIODevice::ReadOnly));
         const QByteArray first = output.readAll(); output.close();
         QVERIFY(first.contains("CP59 session one"));
@@ -1348,12 +1348,12 @@ private slots:
     {
         window_.reset(); controller_.reset();
         QTemporaryDir portable; QVERIFY(portable.isValid());
-        QFile ini(portable.filePath(QStringLiteral("rufus.ini")));
+        QFile ini(portable.filePath(QStringLiteral("lumi.ini")));
         QVERIFY(ini.open(QIODevice::WriteOnly));
         const QByteArray original = "ExpertMode=1\nDisableFakeDrivesCheck=1\nShowAdvancedDriveProperties=1\nShowAdvancedFormatOptions=1\n";
         QCOMPARE(ini.write(original), original.size()); ini.close();
         QString problem;
-        QCOMPARE(rufus::ConfigureApplicationStorage(portable.filePath(QStringLiteral("rufus-linux")), false, problem), 0);
+        QCOMPARE(rufus::ConfigureApplicationStorage(portable.filePath(QStringLiteral("lumi")), false, problem), 0);
         {
             rufus::SelectionController controller;
             rufus::MainWindow window(controller);
@@ -1363,11 +1363,11 @@ private slots:
             QVERIFY(!window.findChild<QWidget*>(QStringLiteral("advancedFormatOptions"))->isHidden());
             controller.logMessage(QStringLiteral("portable session"));
             QVERIFY(window.close());
-            QFile log(portable.filePath(QStringLiteral("rufus_files/rufus.log")));
+            QFile log(portable.filePath(QStringLiteral("lumi_files/lumi.log")));
             QVERIFY(log.open(QIODevice::ReadOnly)); QVERIFY(log.readAll().contains("portable session"));
         }
         // Restore storage before this temporary portable directory is removed.
-        QCOMPARE(rufus::ConfigureApplicationStorage(profile_.filePath(QStringLiteral("rufus-linux")), false, problem), 0);
+        QCOMPARE(rufus::ConfigureApplicationStorage(profile_.filePath(QStringLiteral("lumi")), false, problem), 0);
     }
 
     void nativeDataFormatControls()

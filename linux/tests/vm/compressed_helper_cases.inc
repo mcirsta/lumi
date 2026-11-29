@@ -291,7 +291,7 @@ void runCompressedHelperCase(const CompressedHelperCase& test, const rufus::Prep
     if (test.fault)
         writeGuestFile(QStringLiteral("/run/compressed-fault"), QByteArray(test.fault));
     const QString helper = test.fault ? QStringLiteral("/usr/bin/compressed_helper_guest_probe")
-        : QStringLiteral("/usr/bin/rufus-prepare-helper");
+        : QStringLiteral("/usr/bin/lumi-helper");
     rufus::PrepareImageProcess process(helper);
     QSignalSpy completed(&process, &rufus::PrepareImageProcess::finished);
     QSignalSpy progress(&process, &rufus::PrepareImageProcess::rawProgressChanged);

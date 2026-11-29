@@ -287,7 +287,7 @@ int ffuManifest(int source, quint64 size, unsigned sector, QByteArray& manifest)
     error = positioned(source, table.data(), size_t(tableBytes), tableSector * sector, false);
     if (error != 0) return error;
     if (quint32(crc32(0, reinterpret_cast<const Bytef*>(table.constBegin()), uInt(tableBytes))) != get32(header.constBegin() + 88)) return EBADMSG;
-    manifest = "[FullFlash]\r\nOSVersion=10.0.0.0\r\nDescription=Created by Rufus Linux\r\n\r\n"
+    manifest = "[FullFlash]\r\nOSVersion=10.0.0.0\r\nDescription=Created by Lumi\r\n\r\n"
         "[StoragePool]\r\nName=OSPool\r\n\r\n[Store]\r\nOnlyAllocateDefinedGptEntries=False\r\n"
         "StoreId={5A585BAE-900B-41B5-B736-A4CECFFC34B4}\r\nIsMainOSStore=False\r\nStoreType=Default\r\n"
         "MinSectorCount=" + QByteArray::number(size / sector) + "\r\nSectorSize=" + QByteArray::number(sector) + "\r\n\r\n";

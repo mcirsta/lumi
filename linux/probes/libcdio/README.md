@@ -1,6 +1,6 @@
 # CP3 libcdio comparison probe
 
-Standalone architecture experiment; not linked into `rufus-linux`, not part of
+Standalone architecture experiment; not linked into `lumi`, not part of
 default CTest, and not a supported media-analysis implementation. See the
 [boundary discussion](../../../docs/linux-image-analysis-boundary.md).
 

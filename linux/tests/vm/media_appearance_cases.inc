@@ -12,7 +12,7 @@ void runAppearanceHelper(rufus::PrepareImageRequest request, bool fallback = fal
     if (fallback) writeGuestFile(QStringLiteral("/run/appearance-force-fuse"), "fallback\n");
     publishTargetMount(rawObjects, request, {}, rawPartition);
     const QString helper = fallback ? QStringLiteral("/usr/bin/compressed_helper_guest_probe")
-        : QStringLiteral("/usr/bin/rufus-prepare-helper");
+        : QStringLiteral("/usr/bin/lumi-helper");
     rufus::PrepareImageProcess process(helper);
     QSignalSpy done(&process, &rufus::PrepareImageProcess::finished);
     QSignalSpy logs(&process, &rufus::PrepareImageProcess::logMessage);

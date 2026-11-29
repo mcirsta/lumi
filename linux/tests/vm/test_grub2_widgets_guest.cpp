@@ -149,10 +149,10 @@ void runGui(const QDBusConnection& bus, int fileSystem, bool legacy)
     rufus::SelectionController controller;
     QSignalSpy logs(&controller.isoWriter(), &rufus::IsoWriteController::logMessage);
     QObject::connect(&controller.isoWriter(), &rufus::IsoWriteController::logMessage, logMessage);
-    controller.isoWriter().configure(bus, QStringLiteral("/usr/bin/rufus-prepare-helper"),
+    controller.isoWriter().configure(bus, QStringLiteral("/usr/bin/lumi-helper"),
         grub4dosJob ? QStringLiteral("/grub4dos-files") : QString());
     controller.writer().setConnection(bus);
-    controller.writer().setHelper(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    controller.writer().setHelper(QStringLiteral("/usr/bin/lumi-helper"));
     const auto device = publishDevice(bus, legacy || grub4dosJob ? legacyDiskBytes : diskBytes,
         grub4dosDual && grub4dosNtfs);
     controller.setDiscovery({device}, {});

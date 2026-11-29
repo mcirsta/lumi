@@ -148,7 +148,7 @@ private slots:
     void init()
     {
         ResetTestNativeDisks();
-        QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Rufus"), QStringLiteral("Linux")).clear();
+        QSettings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Lumi"), QStringLiteral("Lumi")).clear();
         daemon_.start(QStringLiteral(RUFUS_DBUS_DAEMON), {QStringLiteral("--session"),
             QStringLiteral("--nofork"), QStringLiteral("--print-address=1"),
             QStringLiteral("--address=unix:tmpdir=%1").arg(busDirectory_.path())});

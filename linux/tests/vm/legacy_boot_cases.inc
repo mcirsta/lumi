@@ -77,7 +77,7 @@ void runLegacyBootCases(const rufus::PrepareImageRequest& base)
     refusal.dosKeyboard = QStringLiteral("us"); refusal.dosCodepage = 437;
     publishTargetMount(rawObjects,refusal,{},rawPartition);
     const QByteArray before = diskDigest();
-    rufus::PrepareImageProcess helper(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    rufus::PrepareImageProcess helper(QStringLiteral("/usr/bin/lumi-helper"));
     QSignalSpy done(&helper,&rufus::PrepareImageProcess::finished);
     require(helper.start(refusal),"changed source helper start");
     QElapsedTimer deadline; deadline.start();

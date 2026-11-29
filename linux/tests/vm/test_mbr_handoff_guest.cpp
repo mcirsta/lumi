@@ -813,7 +813,7 @@ void runHelperCase(const HelperCase& test, rufus::PrepareImageRequest request)
     QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
     environment.insert(QStringLiteral("PKEXEC_UID"), QStringLiteral("1000"));
     helper.setProcessEnvironment(environment);
-    helper.start(QStringLiteral("/usr/bin/rufus-prepare-helper"), {QStringLiteral("--device")});
+    helper.start(QStringLiteral("/usr/bin/lumi-helper"), {QStringLiteral("--device")});
     require(helper.waitForStarted(processTimeoutMs), "start production helper");
     QElapsedTimer elapsed;
     elapsed.start();
@@ -1096,7 +1096,7 @@ void runBiosImage(rufus::PrepareImageRequest request, qint64 daemonPid, qint64 f
     const int descriptors = descriptorCount();
     const bool winPeFailure = windows && QFile::exists(QStringLiteral("/etc/rufus-winpe-failure-fixture"));
     const QString imageHelper = winPeFailure ? QStringLiteral("/usr/bin/prepare_extract_probe")
-        : QStringLiteral("/usr/bin/rufus-prepare-helper");
+        : QStringLiteral("/usr/bin/lumi-helper");
     rufus::PrepareImageProcess process(imageHelper);
     QSignalSpy completed(&process, &rufus::PrepareImageProcess::finished);
     QSignalSpy phases(&process, &rufus::PrepareImageProcess::phaseChanged);
@@ -1279,7 +1279,7 @@ void runGrub4dosHelper(rufus::PrepareImageRequest request)
     const int descriptors = descriptorCount();
     const QString childrenPath = QStringLiteral("/proc/self/task/%1/children").arg(getpid());
     const QByteArray children = readFile(childrenPath).simplified();
-    rufus::PrepareImageProcess process(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    rufus::PrepareImageProcess process(QStringLiteral("/usr/bin/lumi-helper"));
     QSignalSpy done(&process, &rufus::PrepareImageProcess::finished);
     QSignalSpy phases(&process, &rufus::PrepareImageProcess::phaseChanged);
     QSignalSpy logs(&process, &rufus::PrepareImageProcess::logMessage);
@@ -1360,7 +1360,7 @@ void runFormatHelperCase(const FormatHelperCase& test, rufus::PrepareImageReques
         request.diskSequence++;
     const QByteArray before = test.started ? QByteArray() : diskDigest();
     const QString helper = test.faultProbe ? QStringLiteral("/usr/bin/prepare_exfat_probe")
-        : QStringLiteral("/usr/bin/rufus-prepare-helper");
+        : QStringLiteral("/usr/bin/lumi-helper");
     rufus::PrepareImageProcess process(helper);
     QSignalSpy completed(&process, &rufus::PrepareImageProcess::finished);
     QSignalSpy phases(&process, &rufus::PrepareImageProcess::phaseChanged);
@@ -1550,7 +1550,7 @@ void runSyslinuxCases(rufus::PrepareImageRequest request, int bootType)
             require(QFile::rename(installer, installer + QStringLiteral(".held")), "hide guest installer before preflight");
         const QByteArray before = test.started ? QByteArray() : diskDigest();
         const bool production = name == "success" || name == "unknown-success" || name == "pause" || !test.started;
-        const QString helper = production ? QStringLiteral("/usr/bin/rufus-prepare-helper")
+        const QString helper = production ? QStringLiteral("/usr/bin/lumi-helper")
             : QStringLiteral("/usr/bin/prepare_syslinux_probe");
         rufus::PrepareImageProcess process(helper);
         QSignalSpy completed(&process, &rufus::PrepareImageProcess::finished);
@@ -1700,7 +1700,7 @@ void runFreeDosHelperCases(rufus::PrepareImageRequest request)
         if (!test.started)
             selected.diskSequence++;
         const QByteArray before = test.started ? QByteArray() : diskDigest();
-        const QString helper = name == "success" || !test.started ? QStringLiteral("/usr/bin/rufus-prepare-helper")
+        const QString helper = name == "success" || !test.started ? QStringLiteral("/usr/bin/lumi-helper")
             : QStringLiteral("/usr/bin/prepare_extract_probe");
         rufus::PrepareImageProcess process(helper);
         QSignalSpy completed(&process, &rufus::PrepareImageProcess::finished);
@@ -1901,7 +1901,7 @@ void runMountedHelperCase(const MountedHelperCase& test, rufus::PrepareImageRequ
     const int held = name == "busy" ? open("/mnt/target", O_RDONLY | O_DIRECTORY | O_CLOEXEC) : -1;
     if (name == "busy") require(held >= 0, "retain busy desktop directory");
     const QByteArray before = diskDigest();
-    rufus::PrepareImageProcess process(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    rufus::PrepareImageProcess process(QStringLiteral("/usr/bin/lumi-helper"));
     QSignalSpy completed(&process, &rufus::PrepareImageProcess::finished);
     QSignalSpy phases(&process, &rufus::PrepareImageProcess::phaseChanged);
     QSignalSpy logs(&process, &rufus::PrepareImageProcess::logMessage);

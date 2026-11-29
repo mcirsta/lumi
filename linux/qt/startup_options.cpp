@@ -19,7 +19,7 @@ void configure(QCommandLineParser& parser)
     parser.addOption({{QStringLiteral("l"), QStringLiteral("locale")}, QStringLiteral("Choose a Rufus language tag or numeric Windows LCID."), QStringLiteral("locale")});
     parser.addOption({{QStringLiteral("f"), QStringLiteral("filesystem")}, QStringLiteral("Prefer this filesystem name or numeric index when available."), QStringLiteral("filesystem")});
     parser.addOption({{QStringLiteral("w"), QStringLiteral("wait")}, QStringLiteral("Wait this many 100-millisecond ticks for the running instance to exit."), QStringLiteral("timeout"), QStringLiteral("0")});
-    parser.addOption({QStringLiteral("portable"), QStringLiteral("Use rufus.ini and local storage beside this executable.")});
+    parser.addOption({QStringLiteral("portable"), QStringLiteral("Use lumi.ini and local storage beside this executable.")});
     parser.addPositionalArgument(QStringLiteral("image"), QStringLiteral("Image to select on startup."), QStringLiteral("[image]"));
 }
 

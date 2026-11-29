@@ -19,7 +19,7 @@ clean_job()
         return 1
     fi
     shopt -s nullglob
-    temporary=(/run/rufus-*/ /tmp/rufus-prepare-helper.* /tmp/qt_temp.*)
+    temporary=(/run/rufus-*/ /tmp/lumi-helper.* /tmp/qt_temp.*)
     [[ ${#temporary[@]} == 0 ]]
 }
 stdbuf -oL dbus-monitor --system \
@@ -42,7 +42,7 @@ systemctl stop rufus-gui.service || true
 clean_job
 kill "$monitor" 2>/dev/null || true
 wait "$monitor" 2>/dev/null || true
-requests=$(grep -c 'string "org.rufus.PrepareDevice"' /home/rufus/authorization.log)
+requests=$(grep -c 'string "io.github.mcirsta.Lumi.prepare-device"' /home/rufus/authorization.log)
 [[ $requests == 2 ]]
 echo "RUFUS_INSTALLED_RUNTIME_PASSED REQUESTS=$requests"
 journalctl --no-pager -b -u rufus-gui.service -u polkit.service -n 200

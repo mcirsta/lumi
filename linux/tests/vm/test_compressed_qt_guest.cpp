@@ -71,7 +71,7 @@ int main(int argc, char** argv)
     callerUid = true;
     rufus::SelectionController controller;
     controller.writer().setConnection(QDBusConnection::systemBus());
-    controller.writer().setHelper(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    controller.writer().setHelper(QStringLiteral("/usr/bin/lumi-helper"));
     controller.setDiscovery({device}, {});
     controller.setExtendedLabel(expected.extendedLabel);
     controller.setBadBlocksEnabled(expected.badBlocksPattern >= 0);

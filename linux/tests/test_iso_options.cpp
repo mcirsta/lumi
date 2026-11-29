@@ -85,7 +85,7 @@ private slots:
     void initTestCase()
     {
         QVERIFY(directory_.isValid()); qputenv("TZ", "UTC"); tzset();
-        QString problem; QCOMPARE(rufus::ConfigureApplicationStorage(directory_.filePath("rufus-linux"), true, problem), 0);
+        QString problem; QCOMPARE(rufus::ConfigureApplicationStorage(directory_.filePath("lumi"), true, problem), 0);
         shortIso_ = makeImage("short", false); longIso_ = makeImage("long", true); largeIso_ = makeImage("large", false, true);
         udfIso_ = makeImage("udf", false, false, true);
         QVERIFY(!shortIso_.isEmpty() && !longIso_.isEmpty() && !largeIso_.isEmpty() && !udfIso_.isEmpty());

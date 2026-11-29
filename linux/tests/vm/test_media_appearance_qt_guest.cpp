@@ -44,7 +44,7 @@ int main(int argc, char** argv)
     caller = true;
     rufus::SelectionController controller;
     require(controller.extendedLabelEnabled(), "Windows default is checked");
-    controller.isoWriter().configure(QDBusConnection::systemBus(), QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    controller.isoWriter().configure(QDBusConnection::systemBus(), QStringLiteral("/usr/bin/lumi-helper"));
     controller.setDiscovery({device}, {}); controller.setBootType(oldBios ? BT_GRUB2 : BT_NON_BOOTABLE);
     if (oldBios) { controller.setExtendedLabel(false); controller.setOldBiosFixes(true); }
     controller.setFileSystem(FS_FAT32);

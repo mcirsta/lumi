@@ -78,7 +78,7 @@ void runDeviceOptionsCases(const rufus::PrepareImageRequest& base)
             require(mount(partition.constData(), "/run/caller-home", "vfat", MS_RDONLY, "utf8=1") == 0, "native virtual home backing");
             QFile disk(node); require(disk.open(QIODevice::ReadOnly), "home refusal initial snapshot");
             QCryptographicHash before(QCryptographicHash::Sha256); require(before.addData(&disk), "home refusal initial hash"); disk.close();
-            rufus::PrepareImageProcess helper(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+            rufus::PrepareImageProcess helper(QStringLiteral("/usr/bin/lumi-helper"));
             QSignalSpy done(&helper, &rufus::PrepareImageProcess::finished);
             require(helper.start(job), "virtual home refusal helper");
             QElapsedTimer timer; timer.start();

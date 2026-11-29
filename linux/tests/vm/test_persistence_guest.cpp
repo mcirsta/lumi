@@ -148,7 +148,7 @@ void threePartitionBackend(const QDBusConnection& bus)
 
 void runJob(const QDBusConnection& bus, int ext, bool casper, bool fail)
 {
-    QSettings settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Rufus"), QStringLiteral("Linux"));
+    QSettings settings(QSettings::IniFormat, QSettings::UserScope, QStringLiteral("Lumi"), QStringLiteral("Lumi"));
     settings.setValue(QStringLiteral("UseExtVersion"), ext);
     settings.sync();
     for (const char* name : {"/run/format-exit-held", "/run/format-exit-release", "/run/format-launches", "/run/fail-persistence"})
@@ -156,9 +156,9 @@ void runJob(const QDBusConnection& bus, int ext, bool casper, bool fail)
     if (fail) writeFile(QStringLiteral("/run/fail-persistence"), "fail\n");
     rufus::SelectionController controller;
     QObject::connect(&controller, &rufus::SelectionController::logMessage, logMessage);
-    controller.isoWriter().configure(bus, QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    controller.isoWriter().configure(bus, QStringLiteral("/usr/bin/lumi-helper"));
     controller.writer().setConnection(bus);
-    controller.writer().setHelper(QStringLiteral("/usr/bin/rufus-prepare-helper"));
+    controller.writer().setHelper(QStringLiteral("/usr/bin/lumi-helper"));
     rufus::MainWindow window(controller);
     controller.setDiscovery({publishDevice(bus, diskBytes, false)}, {});
     window.show();
