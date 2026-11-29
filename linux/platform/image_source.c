@@ -63,7 +63,15 @@ int OpenImageFileSource(const char* path, IMAGE_FILE_SOURCE* source)
 		(size_t)source->info.st_size : sizeof(signature);
 	while (size < limit) {
 		size_t requested = limit - size;
+		// Always true, since limit is at most sizeof(signature). GCC 15's fortified
+		// pread check cannot prove it and fails the Ubuntu 26.04 build without it.
+		bool fits_signature = size < sizeof(signature) &&
+			requested <= sizeof(signature) - size;
 
+		if (!fits_signature) {
+			error = EIO;
+			goto fail;
+		}
 		if (IsIsoScanCancelled()) {
 			error = ECANCELED;
 			goto fail;
@@ -77,13 +85,6 @@ int OpenImageFileSource(const char* path, IMAGE_FILE_SOURCE* source)
 		}
 		if (count == 0)
 			break;
-		// pread never returns more than requested; an overrun already ended in
-		// EIO through the size check below. Refusing it here bounds size for
-		// GCC 15's fortified pread check, which fails the Ubuntu 26.04 build.
-		if ((size_t)count > requested) {
-			error = EIO;
-			goto fail;
-		}
 		size += (size_t)count;
 	}
 	error = fstat(source->fd, &current) == 0 ? 0 : errno;
