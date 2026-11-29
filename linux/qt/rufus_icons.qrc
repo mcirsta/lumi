@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <RCC>
  <qresource prefix="/rufus">
-  <file alias="rufus.ico">../../res/rufus.ico</file>
+  <file alias="lumi.ico">../packaging/icons/lumi.ico</file>
   <file alias="lang-16.png">../../res/icons/lang-16.png</file>
   <file alias="lang-24.png">../../res/icons/lang-24.png</file>
   <file alias="lang-32.png">../../res/icons/lang-32.png</file>

@@ -6,7 +6,7 @@
  <widget class="QMainWindow" name="RufusWindow">
   <property name="windowTitle"><string>Rufus (Linux preview)</string></property>
   <property name="font"><font><pointsize>9</pointsize></font></property>
-  <property name="windowIcon"><iconset resource="rufus_icons.qrc"><normaloff>:/rufus/rufus.ico</normaloff>:/rufus/rufus.ico</iconset></property>
+  <property name="windowIcon"><iconset resource="rufus_icons.qrc"><normaloff>:/rufus/lumi.ico</normaloff>:/rufus/lumi.ico</iconset></property>
   <widget class="QWidget" name="centralWidget">
    <layout class="QVBoxLayout" name="mainLayout">
     <property name="spacing"><number>6</number></property>

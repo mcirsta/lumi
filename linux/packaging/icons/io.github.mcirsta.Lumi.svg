@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <!-- Lumi: a USB drive carrying a spark of light. -->
+  <rect x="47" y="8" width="34" height="40" rx="5" fill="#B4B2A9"/>
+  <rect x="54" y="18" width="8" height="10" rx="1.5" fill="#5F5E5A"/>
+  <rect x="66" y="18" width="8" height="10" rx="1.5" fill="#5F5E5A"/>
+  <rect x="32" y="40" width="64" height="82" rx="17" fill="#534AB7"/>
+  <rect x="34.5" y="42.5" width="59" height="77" rx="14.5" fill="none" stroke="#7F77DD" stroke-width="3"/>
+  <path d="M64 54 C66.8 72.5 71.5 77.2 90 80 C71.5 82.8 66.8 87.5 64 106 C61.2 87.5 56.5 82.8 38 80 C56.5 77.2 61.2 72.5 64 54 Z" fill="#FAC775"/>
+  <circle cx="64" cy="80" r="4.5" fill="#FFFFFF"/>
+</svg>

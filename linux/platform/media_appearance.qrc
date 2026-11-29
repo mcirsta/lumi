@@ -1,5 +1,5 @@
 <RCC>
  <qresource prefix="/rufus/appearance">
-  <file alias="autorun.ico">../../res/rufus.ico</file>
+  <file alias="autorun.ico">../packaging/icons/lumi.ico</file>
  </qresource>
 </RCC>

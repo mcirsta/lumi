@@ -26,9 +26,12 @@ polkit agent after confirmation; the GUI does not run as root. The same
 authorized helper handles the entire ISO creation job and its cleanup.
 
 The desktop entry, Qt desktop identity and installed icon name use
-`io.github.mcirsta.Lumi`. The menu icons are unchanged upstream PNGs; the window keeps
-the existing embedded Rufus icon. The launcher opens the ordinary selection
-window. Image-file associations are not registered: use SELECT to load an image.
+`io.github.mcirsta.Lumi`. Lumi's own icon (a USB drive carrying a spark) lives in
+`packaging/icons/`: the scalable SVG source, PNGs from 16 to 512 pixels and
+`lumi.ico`, which is both the window icon and the drive icon written by the media
+appearance option. Regenerate the PNGs with `rsvg-convert` after editing the SVG.
+The launcher opens the ordinary selection window. Image-file associations are not
+registered: use SELECT to load an image.
 
 ## Build and stage
 

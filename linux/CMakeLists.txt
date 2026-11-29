@@ -749,10 +749,12 @@ if(RUFUS_BUILD_GUI)
     install(FILES packaging/io.github.mcirsta.Lumi.desktop
         DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
     foreach(size 16 24 32 48 64 128 256 512)
-        install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../res/icons/rufus-${size}.png"
+        install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icons/lumi-${size}.png"
             DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/${size}x${size}/apps"
             RENAME io.github.mcirsta.Lumi.png)
     endforeach()
+    install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icons/io.github.mcirsta.Lumi.svg"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps")
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../LICENSE.txt" "${CMAKE_CURRENT_SOURCE_DIR}/packaging/LICENSE.img2ffu"
         "${CMAKE_CURRENT_SOURCE_DIR}/packaging/LICENSE.uefi-md5sum" "${CMAKE_CURRENT_SOURCE_DIR}/packaging/NOTICE.uefi-md5sum"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/lumi")
@@ -892,7 +894,7 @@ if(BUILD_TESTING)
     target_link_options(media_appearance_probe PRIVATE -Wl,--wrap=fstatfs64 -Wl,--wrap=pwrite64 -Wl,--wrap=pread64
         -Wl,--wrap=fsync -Wl,--wrap=syncfs -Wl,--wrap=renameat -Wl,--wrap=openat64)
     add_test(NAME rufus_media_appearance COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_media_appearance.py"
-        "$<TARGET_FILE:media_appearance_probe>" "${CMAKE_CURRENT_SOURCE_DIR}/../res/rufus.ico")
+        "$<TARGET_FILE:media_appearance_probe>" "${CMAKE_CURRENT_SOURCE_DIR}/packaging/icons/lumi.ico")
     set_tests_properties(rufus_media_appearance PROPERTIES LABELS "component;write;no-hardware" TIMEOUT 60)
     add_executable(badblocks_probe tests/badblocks_probe.c)
     target_link_libraries(badblocks_probe PRIVATE rufus_badblocks)
