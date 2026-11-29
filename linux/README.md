@@ -1,8 +1,9 @@
 # Lumi: the Linux port of Rufus
 
-Lumi is the Linux/Qt6 port of [Rufus](https://rufus.ie) by Pete Batard. It installs
-as `lumi` with the privileged helper `lumi-helper` and the application ID
-`io.github.mcirsta.Lumi`; its settings live in `~/.config/Lumi/Lumi.ini`.
+Lumi, the **Linux USB Media Imager**, is the Linux/Qt6 port of
+[Rufus](https://rufus.ie) by Pete Batard. It installs as `lumi` with the
+privileged helper `lumi-helper` and the application ID `io.github.mcirsta.Lumi`;
+its settings live in `~/.config/Lumi/Lumi.ini`.
 Lumi started fresh: it does not read Rufus Linux preview settings or caches.
 
 ## Components

@@ -11,7 +11,7 @@ namespace
 {
 void configure(QCommandLineParser& parser)
 {
-    parser.setApplicationDescription(QStringLiteral("Create bootable USB drives from disk and ISO images."));
+    parser.setApplicationDescription(QStringLiteral("Lumi, the Linux USB Media Imager: create bootable USB drives from disk and ISO images."));
     parser.addHelpOption(); parser.addVersionOption();
     parser.addOption({{QStringLiteral("i"), QStringLiteral("iso")}, QStringLiteral("Select a disk or ISO image on startup."), QStringLiteral("path")});
     parser.addOption({{QStringLiteral("x"), QStringLiteral("extra-devs")}, QStringLiteral("List extra USB devices, including USB hard drives.")});

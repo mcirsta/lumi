@@ -27,7 +27,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
     // product, so the attribution required by the GPL keeps the original name.
     QLabel* description = new QLabel(tr(
         "<h2>Lumi</h2>"
-        "<p>Version %1</p>"
+        "<p>Linux USB Media Imager<br>Version %1</p>"
         "<p>Create bootable USB drives from disk and ISO images.</p>"
         "<p>Lumi is the Linux port of %3 %2.<br>%3 is copyright © 2011–2026 %4.</p>"
         "<p>Lumi is under development. The complete Windows %3 "

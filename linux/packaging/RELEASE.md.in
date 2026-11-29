@@ -1,6 +1,6 @@
 # Lumi preview @RUFUS_PREVIEW_REVISION@
 
-This is Lumi preview @RUFUS_PREVIEW_REVISION@, the Linux port of Rufus @RUFUS_UPSTREAM_VERSION@. It is a
+This is Lumi (Linux USB Media Imager) preview @RUFUS_PREVIEW_REVISION@, the Linux port of Rufus @RUFUS_UPSTREAM_VERSION@. It is a
 development port with a working Qt6 desktop interface and native Linux media
 operations. Complete Windows Rufus feature parity remains in development.
 

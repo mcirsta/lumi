@@ -3,7 +3,7 @@
 pkgname=lumi
 pkgver=@RUFUS_UPSTREAM_VERSION@.preview@RUFUS_PREVIEW_REVISION@
 pkgrel=1
-pkgdesc='Lumi - create bootable USB drives from disk and ISO images (based on Rufus)'
+pkgdesc='Lumi, the Linux USB Media Imager - create bootable USB drives from disk and ISO images (based on Rufus)'
 arch=('@CMAKE_SYSTEM_PROCESSOR@')
 url='https://github.com/mcirsta/rufus'
 license=('GPL-3.0-or-later')

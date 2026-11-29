@@ -3,7 +3,7 @@
 Type=Application
 Name=Lumi
 GenericName=Bootable USB Creator
-Comment=Create bootable USB drives from disk and ISO images
+Comment=Linux USB Media Imager: create bootable USB drives from disk and ISO images
 Exec=lumi %f
 TryExec=lumi
 Icon=io.github.mcirsta.Lumi
