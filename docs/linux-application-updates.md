@@ -20,7 +20,7 @@ package installation nor manages the distribution's trust keys.
 ## Source, versions and channels
 
 The configured publisher is the port's existing origin,
-[`mcirsta/rufus`](https://github.com/mcirsta/rufus/releases). Checks use its public
+[`mcirsta/lumi`](https://github.com/mcirsta/lumi/releases). Checks use its public
 HTTPS GitHub release API and accept exact native CPack archive or Arch package
 names produced by this project. Selection uses the compiled architecture; no
 host settings are inferred. Windows binaries and other architectures are ignored.

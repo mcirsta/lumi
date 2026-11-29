@@ -13,7 +13,7 @@ public slots:
     {
         const QJsonObject report{{"error", result.error}, {"available", result.available}, {"release_found", result.releaseFound},
             {"version", result.release.version}, {"page", result.release.page.toString()}, {"server_time", result.serverTime},
-            {"binary_downloaded", false}, {"repository", "mcirsta/rufus"}};
+            {"binary_downloaded", false}, {"repository", "mcirsta/lumi"}};
         QTextStream(stdout) << QJsonDocument(report).toJson(QJsonDocument::Indented);
         QCoreApplication::exit(result.error == 0 ? 0 : 1);
     }

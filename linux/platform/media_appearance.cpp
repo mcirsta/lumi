@@ -74,7 +74,7 @@ int writeVerified(int fd, const QByteArray& bytes, MediaAppearanceResult& result
 
 QByteArray autorunBytes(const QString& label)
 {
-    const QString text = QStringLiteral("; Created by Lumi %1\r\n; https://github.com/mcirsta/rufus\r\n[autorun]\r\nicon  = autorun.ico\r\nlabel = %2\r\n")
+    const QString text = QStringLiteral("; Created by Lumi %1\r\n; https://github.com/mcirsta/lumi\r\n[autorun]\r\nicon  = autorun.ico\r\nlabel = %2\r\n")
         .arg(QLatin1String(RUFUS_LINUX_VERSION), label);
     QByteArray bytes(2 + text.size() * 2, '\0');
     bytes[0] = char(0xff); bytes[1] = char(0xfe);

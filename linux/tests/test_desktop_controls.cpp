@@ -241,7 +241,7 @@ private slots:
     void resourceClearAndAppearanceWaitForUpdates()
     {
         rufus_test::HttpFixture server; QVERIFY(server.listen(QHostAddress::LocalHost,0));
-        server.holdHeaders.insert("/repos/mcirsta/rufus/releases?per_page=100&page=1");
+        server.holdHeaders.insert("/repos/mcirsta/lumi/releases?per_page=100&page=1");
         rufus::ApplicationUpdateSources sources; sources.api=server.url("/");
         rufus::SelectionController controller; rufus::MainWindow window(controller,nullptr,sources);
         window.show(); QVERIFY(QTest::qWaitForWindowExposed(&window)); window.activateWindow();

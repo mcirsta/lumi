@@ -32,7 +32,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
         "<p>Lumi is the Linux port of %3 %2.<br>%3 is copyright © 2011–2026 %4.</p>"
         "<p>Lumi is under development. The complete Windows %3 "
         "feature set is still being ported.</p>"
-        "<p><a href=\"https://github.com/mcirsta/rufus\">Lumi source</a> · "
+        "<p><a href=\"https://github.com/mcirsta/lumi\">Lumi source</a> · "
         "<a href=\"https://rufus.ie\">%3 website</a> · "
         "<a href=\"https://github.com/pbatard/rufus\">%3 source</a></p>")
         .arg(QLatin1String(RUFUS_LINUX_VERSION), QLatin1String(RUFUS_UPSTREAM_VERSION),

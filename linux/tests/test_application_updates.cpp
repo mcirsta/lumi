@@ -30,14 +30,14 @@
 using namespace rufus_test;
 namespace
 {
-const QByteArray releasePath = "/repos/mcirsta/rufus/releases?per_page=100&page=";
+const QByteArray releasePath = "/repos/mcirsta/lumi/releases?per_page=100&page=";
 const QByteArray dateHeader = "Date: Wed, 21 Oct 2026 12:00:00 GMT\r\n";
 const QString current = QStringLiteral("4.15.2404-linux-preview.36");
 QJsonObject release(bool beta = false)
 {
     QJsonObject asset{{"name", "lumi-4.16.2500-linux-preview.40-x86_64.tar.gz"}, {"state", "uploaded"}, {"size", 7000000}};
     return {{"draft", false}, {"prerelease", beta}, {"tag_name", "linux-preview-40"},
-        {"html_url", "https://github.com/mcirsta/rufus/releases/tag/linux-preview-40"},
+        {"html_url", "https://github.com/mcirsta/lumi/releases/tag/linux-preview-40"},
         {"body", "Release notes\n<script>inert plain text</script>"}, {"assets", QJsonArray{asset}}};
 }
 // The window compares against this build's upstream version; stay above any of them.
@@ -139,8 +139,8 @@ private slots:
         if (kind == "beta") value["prerelease"] = true;
         if (kind == "channel-type") value["prerelease"] = "false";
         if (kind == "wrong-repository") value["html_url"] = "https://github.com/other/rufus/releases/tag/linux-preview-40";
-        if (kind == "http-page") value["html_url"] = "http://github.com/mcirsta/rufus/releases/tag/linux-preview-40";
-        if (kind == "fragment") value["html_url"] = "https://github.com/mcirsta/rufus/releases/tag/linux-preview-40#fragment";
+        if (kind == "http-page") value["html_url"] = "http://github.com/mcirsta/lumi/releases/tag/linux-preview-40";
+        if (kind == "fragment") value["html_url"] = "https://github.com/mcirsta/lumi/releases/tag/linux-preview-40#fragment";
         if (kind == "notes-bound") value["body"] = QString(32769, QLatin1Char('x'));
         if (kind == "conflicting") {
             asset["name"] = "lumi-4.17.2501.preview41-1-x86_64.pkg.tar.zst";
@@ -152,9 +152,9 @@ private slots:
         if (kind == "not-array") data = "{}";
         if (kind == "catalog-bound") data = QByteArray(4 * 1024 * 1024 + 1, ' ');
         rufus::ApplicationRelease newest; int rows = -1; QString problem;
-        QCOMPARE(rufus::ParseApplicationReleasePage(data, QStringLiteral("mcirsta/rufus"), QStringLiteral("x86_64"), false, newest, rows, problem), valid);
+        QCOMPARE(rufus::ParseApplicationReleasePage(data, QStringLiteral("mcirsta/lumi"), QStringLiteral("x86_64"), false, newest, rows, problem), valid);
         QCOMPARE(!newest.version.isEmpty(), found);
-        if (found) QVERIFY(newest.page.toString().startsWith(QLatin1String("https://github.com/mcirsta/rufus/releases/tag/")));
+        if (found) QVERIFY(newest.page.toString().startsWith(QLatin1String("https://github.com/mcirsta/lumi/releases/tag/")));
         if (!valid) QVERIFY(!problem.isEmpty());
     }
     void selectionAndChannels()
@@ -162,12 +162,12 @@ private slots:
         auto older = release(); auto asset = older["assets"].toArray()[0].toObject();
         asset["name"] = "lumi-4.9.9999-linux-preview.999-x86_64.tar.gz"; older["assets"] = QJsonArray{asset};
         rufus::ApplicationRelease newest; int rows; QString problem;
-        QVERIFY(rufus::ParseApplicationReleasePage(page({older, release(true)}), "mcirsta/rufus", "x86_64", false, newest, rows, problem));
+        QVERIFY(rufus::ParseApplicationReleasePage(page({older, release(true)}), "mcirsta/lumi", "x86_64", false, newest, rows, problem));
         QCOMPARE(newest.version, QStringLiteral("4.9.9999-linux-preview.999"));
-        QVERIFY(rufus::ParseApplicationReleasePage(page({release(true)}), "mcirsta/rufus", "x86_64", true, newest, rows, problem));
+        QVERIFY(rufus::ParseApplicationReleasePage(page({release(true)}), "mcirsta/lumi", "x86_64", true, newest, rows, problem));
         QCOMPARE(newest.version, QStringLiteral("4.16.2500-linux-preview.40"));
         const auto before = newest;
-        QVERIFY(!rufus::ParseApplicationReleasePage("broken", "mcirsta/rufus", "x86_64", true, newest, rows, problem));
+        QVERIFY(!rufus::ParseApplicationReleasePage("broken", "mcirsta/lumi", "x86_64", true, newest, rows, problem));
         QCOMPARE(newest.version, before.version); QCOMPARE(newest.page, before.page);
     }
     void publishedRelease()
@@ -177,14 +177,14 @@ private slots:
         QFile input(inputPath); QVERIFY(input.open(QIODevice::ReadOnly));
         const QByteArray data = input.readAll();
         rufus::ApplicationRelease newest; int rows = 0; QString problem;
-        QVERIFY2(rufus::ParseApplicationReleasePage(data, QStringLiteral("mcirsta/rufus"),
+        QVERIFY2(rufus::ParseApplicationReleasePage(data, QStringLiteral("mcirsta/lumi"),
             QStringLiteral("x86_64"), true, newest, rows, problem), qPrintable(problem));
         QVERIFY(rows > 0);
         QCOMPARE(newest.version, QStringLiteral("4.15.2404-linux-preview.47"));
-        QCOMPARE(newest.page, QUrl(QStringLiteral("https://github.com/mcirsta/rufus/releases/tag/linux-preview.47")));
+        QCOMPARE(newest.page, QUrl(QStringLiteral("https://github.com/mcirsta/lumi/releases/tag/linux-preview.47")));
         QVERIFY(rufus::CompareApplicationVersions(current, newest.version) < 0);
         rufus::ApplicationRelease stable; int stableRows = 0;
-        QVERIFY2(rufus::ParseApplicationReleasePage(data, QStringLiteral("mcirsta/rufus"),
+        QVERIFY2(rufus::ParseApplicationReleasePage(data, QStringLiteral("mcirsta/lumi"),
             QStringLiteral("x86_64"), false, stable, stableRows, problem), qPrintable(problem));
         QVERIFY(stable.version != newest.version);
         rufus::PolicyUpdateDialog dialog;
@@ -211,7 +211,7 @@ private slots:
             if (kind == "pagination") server.responses[releasePath + "2"] = response(page({release()}), dateHeader);
             else for (int index = 2; index <= 5; ++index) server.responses[releasePath + QByteArray::number(index)] = response(page(windows), dateHeader);
         }
-        rufus::ApplicationUpdates updates(nullptr, {server.url("/"), QStringLiteral("mcirsta/rufus")});
+        rufus::ApplicationUpdates updates(nullptr, {server.url("/"), QStringLiteral("mcirsta/lumi")});
         QSignalSpy done(&updates, &rufus::ApplicationUpdates::completed);
         const QString installed = kind == "current" || kind == "force" ? QStringLiteral("4.16.2500-linux-preview.40") : current;
         QCOMPARE(updates.start(installed, "x86_64", kind == "beta-included", kind == "force"), 0);
@@ -241,7 +241,7 @@ private slots:
         if (kind == "forbidden") server.responses[releasePath + "1"] = response("denied", dateHeader, -1, 403);
         if (kind == "json") server.responses[releasePath + "1"] = response("broken", dateHeader);
         if (kind == "timeout") server.holdHeaders.insert(releasePath + "1");
-        rufus::ApplicationUpdates updates(nullptr, {server.url("/"), "mcirsta/rufus"});
+        rufus::ApplicationUpdates updates(nullptr, {server.url("/"), "mcirsta/lumi"});
         QSignalSpy done(&updates, &rufus::ApplicationUpdates::completed);
         const int timeoutMs = kind == "timeout" ? 50 : 3500;
         QCOMPARE(updates.start(current, "x86_64", false, false, timeoutMs), 0);
@@ -265,7 +265,7 @@ private slots:
         QFETCH(int,verbose); QFETCH(bool,validDate);
         HttpFixture server; QVERIFY(server.listen(QHostAddress::LocalHost)); configure(server,{release()});
         if (!validDate) server.responses[releasePath+"1"]=response(page({release()}));
-        rufus::ApplicationUpdates updates(nullptr,{server.url("/"),"mcirsta/rufus"}); updates.setVerbose(verbose);
+        rufus::ApplicationUpdates updates(nullptr,{server.url("/"),"mcirsta/lumi"}); updates.setVerbose(verbose);
         QSignalSpy done(&updates,&rufus::ApplicationUpdates::completed);
         QSignalSpy log(&updates,&rufus::ApplicationUpdates::logMessage);
         QCOMPARE(updates.start(current,"x86_64",false,true),0);
@@ -297,7 +297,7 @@ private slots:
           settings.setValue(QStringLiteral("LastPolicyUpdateCheck"), QString::number(QDateTime::currentSecsSinceEpoch())); }
         rufus::PolicyUpdateSources policies; policies.textRoot = server.url("/"); policies.dbx.clear();
         rufus::SelectionController controller;
-        rufus::MainWindow window(controller, nullptr, {server.url("/"), "mcirsta/rufus"}, policies); window.show();
+        rufus::MainWindow window(controller, nullptr, {server.url("/"), "mcirsta/lumi"}, policies); window.show();
         auto* timer = window.findChild<QTimer*>(QStringLiteral("applicationUpdateTimer")); QVERIFY(timer);
         QSignalSpy policyDone(window.findChild<rufus::PolicyUpdates*>(), &rufus::PolicyUpdates::completed);
         window.initializePolicyUpdates(); QTRY_COMPARE_WITH_TIMEOUT(policyDone.size(), 1, 3000);
@@ -322,7 +322,7 @@ private slots:
         { rufus::ApplicationSettings settings; settings.setValue(QStringLiteral("LastApplicationUpdateCheck"), QStringLiteral("123")); }
         rufus::PolicyUpdateSources policies; policies.textRoot = server.url("/"); policies.dbx.clear();
         rufus::SelectionController controller;
-        rufus::MainWindow window(controller, nullptr, {server.url("/"), "mcirsta/rufus"}, policies); window.show();
+        rufus::MainWindow window(controller, nullptr, {server.url("/"), "mcirsta/lumi"}, policies); window.show();
         auto* update = window.findChild<rufus::ApplicationUpdates*>(); QVERIFY(update && !update->isActive());
         QSignalSpy done(update, &rufus::ApplicationUpdates::completed);
         auto* settings = window.findChild<QToolButton*>(QStringLiteral("settingsButton")); QVERIFY(settings);
@@ -358,7 +358,7 @@ private slots:
     {
         HttpFixture server; QVERIFY(server.listen(QHostAddress::LocalHost)); configure(server, {release()});
         rufus::SelectionController controller;
-        rufus::MainWindow window(controller, nullptr, {server.url("/"), "mcirsta/rufus"}); window.show();
+        rufus::MainWindow window(controller, nullptr, {server.url("/"), "mcirsta/lumi"}); window.show();
         QTest::mouseClick(window.findChild<QToolButton*>(QStringLiteral("settingsButton")), Qt::LeftButton);
         auto* dialog = window.findChild<rufus::PolicyUpdateDialog*>(); QVERIFY(dialog && dialog->isVisible());
         auto* updates = window.findChild<rufus::ApplicationUpdates*>(); QVERIFY(updates);

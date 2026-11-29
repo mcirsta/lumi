@@ -5,7 +5,7 @@ pkgver=@RUFUS_UPSTREAM_VERSION@.preview@RUFUS_PREVIEW_REVISION@
 pkgrel=1
 pkgdesc='Lumi, the Linux USB Media Imager - create bootable USB drives from disk and ISO images (based on Rufus)'
 arch=('@CMAKE_SYSTEM_PROCESSOR@')
-url='https://github.com/mcirsta/rufus'
+url='https://github.com/mcirsta/lumi'
 license=('GPL-3.0-or-later')
 depends=('qt6-base>=@Qt6Core_VERSION@' 'udisks2' 'polkit' 'util-linux-libs' 'e2fsprogs' '@RUFUS_WIM_NTFS_PROVIDER@' 'hivex' 'openssl' 'zlib' 'libgcc' 'libstdc++' 'glibc' 'hicolor-icon-theme')
 makedepends=('cmake' 'ninja')

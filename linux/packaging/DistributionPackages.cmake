@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Native packages use the libraries and tool paths of their build distribution.
 # Select with cpack -G DEB or cpack -G RPM in a separately configured /usr build.
-set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/mcirsta/rufus")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/mcirsta/lumi")
 set(CPACK_PACKAGE_CONTACT "Lumi contributors")
 
 set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)

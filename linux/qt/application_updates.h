@@ -13,7 +13,7 @@ struct ApplicationRelease
 struct ApplicationUpdateSources
 {
     QUrl api = QUrl(QStringLiteral("https://api.github.com"));
-    QString repository = QStringLiteral("mcirsta/rufus");
+    QString repository = QStringLiteral("mcirsta/lumi");
 };
 struct ApplicationUpdateResult
 {
