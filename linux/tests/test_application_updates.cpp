@@ -35,7 +35,7 @@ const QByteArray dateHeader = "Date: Wed, 21 Oct 2026 12:00:00 GMT\r\n";
 const QString current = QStringLiteral("4.15.2404-linux-preview.36");
 QJsonObject release(bool beta = false)
 {
-    QJsonObject asset{{"name", "lumi-4.16.2500-linux-preview.40-x86_64.tar.gz"}, {"state", "uploaded"}, {"size", 7000000}};
+    QJsonObject asset{{"name", "lumi-usb-4.16.2500-linux-preview.40-x86_64.tar.gz"}, {"state", "uploaded"}, {"size", 7000000}};
     return {{"draft", false}, {"prerelease", beta}, {"tag_name", "linux-preview-40"},
         {"html_url", "https://github.com/mcirsta/lumi/releases/tag/linux-preview-40"},
         {"body", "Release notes\n<script>inert plain text</script>"}, {"assets", QJsonArray{asset}}};
@@ -44,7 +44,7 @@ QJsonObject release(bool beta = false)
 QJsonObject releaseNewerThanBuild()
 {
     QJsonObject newer = release();
-    QJsonObject asset{{"name", "lumi-65535.0.0-linux-preview.40-x86_64.tar.gz"}, {"state", "uploaded"}, {"size", 7000000}};
+    QJsonObject asset{{"name", "lumi-usb-65535.0.0-linux-preview.40-x86_64.tar.gz"}, {"state", "uploaded"}, {"size", 7000000}};
     newer["assets"] = QJsonArray{asset};
     return newer;
 }
@@ -125,13 +125,13 @@ private slots:
     {
         QFETCH(QString, kind); QFETCH(bool, valid); QFETCH(bool, found);
         auto value = release(); auto asset = value["assets"].toArray()[0].toObject();
-        if (kind == "package" || kind == "both") asset["name"] = "lumi-4.16.2500.preview40-1-x86_64.pkg.tar.zst";
-        if (kind == "stable") asset["name"] = "lumi-4.16.2500-x86_64.tar.gz";
-        if (kind == "other-arch") asset["name"] = "lumi-4.16.2500-linux-preview.40-aarch64.tar.gz";
+        if (kind == "package" || kind == "both") asset["name"] = "lumi-usb-4.16.2500.preview40-1-x86_64.pkg.tar.zst";
+        if (kind == "stable") asset["name"] = "lumi-usb-4.16.2500-x86_64.tar.gz";
+        if (kind == "other-arch") asset["name"] = "lumi-usb-4.16.2500-linux-preview.40-aarch64.tar.gz";
         if (kind == "size") asset["size"] = -1;
         if (kind == "size-fraction") asset["size"] = 12.5;
         if (kind == "state") asset["state"] = "new";
-        if (kind == "word-overflow") asset["name"] = "lumi-65536.1.1-linux-preview.40-x86_64.tar.gz";
+        if (kind == "word-overflow") asset["name"] = "lumi-usb-65536.1.1-linux-preview.40-x86_64.tar.gz";
         value["assets"] = QJsonArray{asset};
         if (kind == "both") { auto assets = value["assets"].toArray(); assets.append(release()["assets"].toArray()[0]); value["assets"] = assets; }
         if (kind == "null-notes") value["body"] = QJsonValue::Null;
@@ -143,7 +143,7 @@ private slots:
         if (kind == "fragment") value["html_url"] = "https://github.com/mcirsta/lumi/releases/tag/linux-preview-40#fragment";
         if (kind == "notes-bound") value["body"] = QString(32769, QLatin1Char('x'));
         if (kind == "conflicting") {
-            asset["name"] = "lumi-4.17.2501.preview41-1-x86_64.pkg.tar.zst";
+            asset["name"] = "lumi-usb-4.17.2501.preview41-1-x86_64.pkg.tar.zst";
             auto assets = value["assets"].toArray(); assets.append(asset); value["assets"] = assets;
         }
         if (kind == "windows") value = windowsRelease();
@@ -160,7 +160,7 @@ private slots:
     void selectionAndChannels()
     {
         auto older = release(); auto asset = older["assets"].toArray()[0].toObject();
-        asset["name"] = "lumi-4.9.9999-linux-preview.999-x86_64.tar.gz"; older["assets"] = QJsonArray{asset};
+        asset["name"] = "lumi-usb-4.9.9999-linux-preview.999-x86_64.tar.gz"; older["assets"] = QJsonArray{asset};
         rufus::ApplicationRelease newest; int rows; QString problem;
         QVERIFY(rufus::ParseApplicationReleasePage(page({older, release(true)}), "mcirsta/lumi", "x86_64", false, newest, rows, problem));
         QCOMPARE(newest.version, QStringLiteral("4.9.9999-linux-preview.999"));

@@ -1,6 +1,6 @@
 # Arch User Repository source package
 
-This directory prepares the `lumi` AUR source-build recipe. It is
+This directory prepares the `lumi-usb` AUR source-build recipe. It is
 separate from `../PKGBUILD.in`, which packages an existing local CMake build and
 cannot be submitted to the AUR.
 
@@ -23,7 +23,7 @@ pins the archive's SHA-256, checks Bash syntax and generates `.SRCINFO` with
 ```sh
 python linux/packaging/aur/prepare.py \
   --source-archive /absolute/path/to/the-release-source.tar.gz \
-  --source-url https://github.com/mcirsta/rufus/archive/refs/tags/linux-preview.49.tar.gz \
+  --source-url https://github.com/mcirsta/lumi/archive/refs/tags/lumi-preview.50.tar.gz \
   --output /absolute/path/to/aur-candidate
 ```
 
@@ -79,13 +79,16 @@ name/contact, verify the source URL from a fresh directory and recheck the
 package name before submitting. Do not submit binary packages or downloaded
 archives.
 
-The planned release tag is `linux-preview.49` in `mcirsta/rufus`. Generate the
+The planned release tag is `lumi-preview.50` in `mcirsta/lumi`. Generate the
 final candidate from the archive actually downloaded from GitHub after the tag
 is public. A locally generated archive can qualify the preparation/build flow,
 but its compressed-byte checksum must not be assumed to match GitHub's archive.
 
-The official AUR RPC check on 2026-10-24 found no `lumi`, `rufus` or
+The official AUR RPC check on 2026-10-24 found no `rufus-linux-preview`, `rufus` or
 `rufus-git` entry. `lufus` already belongs to an unrelated Python application.
+On 2026-11-29 the AUR had no `lumi-usb`, but `lumi-bin` (Lumi Education's
+classroom app) provides and conflicts with `lumi`, so Lumi's packages are
+named `lumi-usb`.
 Name availability is not a reservation.
 
 References: [AUR submission guidelines](https://wiki.archlinux.org/title/AUR_submission_guidelines),

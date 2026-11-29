@@ -1,13 +1,13 @@
 # Linux desktop package
 
-The current packaged preview is `4.15.2404-linux-preview.49`. The version is read
+The current packaged preview is `4.17.2447-linux-preview.50`. The version is read
 from the upstream Windows resource and combined with the Linux preview revision.
 `lumi --version` and `lumi --help` work without a display server.
 Portable INI storage, startup options and automatic/persistent logs are described
 in the [desktop guide](../../docs/linux-desktop-settings.md).
 The About button shows the build version, original GPL license and upstream
 credits. Current supported routes are listed in the installed
-`share/doc/lumi/docs/linux-support.md`.
+`share/doc/lumi-usb/docs/linux-support.md`.
 
 E2fsprogs is a required runtime dependency for libext2fs and persistence formatting.
 UDF data formatting requires optional udftools `mkudffs`; see the
@@ -45,7 +45,7 @@ From the repository root, with new output directories:
 ```sh
 cmake -S linux -B build/linux-package -G Ninja \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
-  -DCMAKE_INSTALL_LIBEXECDIR=lib/lumi \
+  -DCMAKE_INSTALL_LIBEXECDIR=lib/lumi-usb \
   -DBUILD_TESTING=OFF \
   -DRUFUS_WIMLIB_UPSTREAM=/path/to/wimlib-1.14.5 \
   -DRUFUS_SYSLINUX_UPSTREAM=/path/to/syslinux-6.04-pre1 \
@@ -69,15 +69,15 @@ For the prefix and helper directory above, the staged payload is:
 | Installed path | Purpose |
 | --- | --- |
 | `/usr/bin/lumi` | Unprivileged Qt Widgets application |
-| `/usr/lib/lumi/lumi-helper` | Whole-job helper, invoked by pkexec |
+| `/usr/lib/lumi-usb/lumi-helper` | Whole-job helper, invoked by pkexec |
 | `/usr/share/polkit-1/actions/io.github.mcirsta.Lumi.policy` | One uncached administrator authorization per helper job |
 | `/usr/share/applications/io.github.mcirsta.Lumi.desktop` | Menu launcher |
 | `/usr/share/icons/hicolor/SIZExSIZE/apps/io.github.mcirsta.Lumi.png` | Original icons at 16, 24, 32, 48, 64, 128, 256 and 512 pixels |
-| `/usr/lib/lumi/rufus-syslinux` | Optional qualified native Syslinux 6.04-pre1 installer |
-| `/usr/lib/lumi/rufus-syslinux4` | Optional qualified native Syslinux 4.07 installer |
-| `/usr/lib/lumi/rufus-extlinux` | Optional native Syslinux 6.04-pre1 provider for NTFS |
-| `/usr/share/licenses/lumi/LICENSE.txt` | Original GPL v3 license |
-| `/usr/share/doc/lumi/` | Supported media, parity backlog and package guide |
+| `/usr/lib/lumi-usb/rufus-syslinux` | Optional qualified native Syslinux 6.04-pre1 installer |
+| `/usr/lib/lumi-usb/rufus-syslinux4` | Optional qualified native Syslinux 4.07 installer |
+| `/usr/lib/lumi-usb/rufus-extlinux` | Optional native Syslinux 6.04-pre1 provider for NTFS |
+| `/usr/share/licenses/lumi-usb/LICENSE.txt` | Original GPL v3 license |
+| `/usr/share/doc/lumi-usb/` | Supported media, parity backlog and package guide |
 | `/usr/share/licenses/rufus-syslinux/`, `/usr/share/licenses/rufus-syslinux4/` | Selected installers' upstream licenses and provenance |
 
 Configure the intended prefix and any GNUInstallDirs overrides **before**
@@ -126,6 +126,21 @@ installers, icons, license and support guide. Install the resulting
 `lumi-*.pkg.tar.zst` using the distribution package manager.
 Building either package does not install it on the host.
 
+## Release assets
+
+`packaging/release.py` runs the steps in this guide for a release: it builds and
+validates the `/usr` Release tree, then writes the CPack archive, the Arch
+package, the Debian and Fedora packages (built in the pinned containers with
+podman), the release notes and `SHA256SUMS` into one directory. It requires a
+clean `master` that matches `origin/master` and a new `lumi-preview.<n>` tag.
+With `--publish-draft` it also creates a draft GitHub prerelease for review;
+publishing the draft and the AUR recipe remain manual steps.
+
+```sh
+python3 linux/packaging/release.py --wimlib /path/to/wimlib-1.14.5 \
+  --syslinux6 /path/to/syslinux-6.04-pre1 --syslinux4 /path/to/syslinux-4.07
+```
+
 ## Debian and Fedora native packages
 
 Build separately in the intended distribution. The Arch/CachyOS binary and its
@@ -162,10 +177,10 @@ Install with the distribution's package manager so it resolves dependencies:
 
 ```sh
 # Debian 13:
-sudo apt install ./lumi_4.15.2404.preview49-1_amd64.deb
+sudo apt install ./lumi-usb_<version>-1_amd64.deb
 
 # Fedora 44:
-sudo dnf install ./lumi-4.15.2404-0.preview49.1.x86_64.rpm
+sudo dnf install ./lumi-usb-<version>.x86_64.rpm
 ```
 
 These commands are for the user's installed system. Building and staging the
@@ -470,7 +485,7 @@ decodes the temporary output before atomic publication. Cancellation preserves
 an existing backup; full READY waits for sync, descriptor closure and worker exit.
 No new privileged destination writer or external encoder runtime is required.
 The included catalog template retains the Img2Ffu MIT notice in
-`share/licenses/lumi/LICENSE.img2ffu`. See the support guide for
+`share/licenses/lumi-usb/LICENSE.img2ffu`. See the support guide for
 format/geometry limits. ISO filesystem export and remaining capture layouts
 remain in the parity backlog.
 

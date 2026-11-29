@@ -4,6 +4,8 @@
 #include "rufus_reporting.h"
 #include <errno.h>
 #include <string.h>
+#include <limits.h>
+#include <openssl/opensslv.h>
 #include <openssl/asn1t.h>
 #include <openssl/err.h>
 #include <openssl/evp.h>
@@ -53,7 +55,12 @@ static int CatalogContent(PKCS7* message, const uint8_t** content, long* length)
     if (value == NULL || value->type != V_ASN1_SEQUENCE || value->value.sequence == NULL) return EBADMSG;
     const ASN1_STRING* sequence = value->value.sequence;
     const uint8_t* begin = ASN1_STRING_get0_data(sequence);
+#if OPENSSL_VERSION_NUMBER >= 0x40100000L
+    const size_t sequence_bytes = ASN1_STRING_get_length(sequence); // ASN1_STRING_length is deprecated in 4.1.
+    const long bytes = sequence_bytes <= LONG_MAX ? (long)sequence_bytes : -1;
+#else
     const long bytes = ASN1_STRING_length(sequence);
+#endif
     if (begin == NULL || bytes <= 0) return EBADMSG;
     const uint8_t* position = begin;
     FFU_CTL* ctl = d2i_FFU_CTL(NULL, &position, bytes);

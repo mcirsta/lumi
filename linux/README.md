@@ -2906,7 +2906,7 @@ decodes the temporary output before atomic publication. Cancellation preserves
 an existing backup; full READY waits for sync, descriptor closure and worker exit.
 No new privileged destination writer or external encoder runtime is required.
 The included catalog template retains the Img2Ffu MIT notice in
-`share/licenses/lumi/LICENSE.img2ffu`. See the support guide for
+`share/licenses/lumi-usb/LICENSE.img2ffu`. See the support guide for
 format/geometry limits. ISO filesystem export and remaining capture layouts
 remain in the parity backlog.
 

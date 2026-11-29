@@ -1,12 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Package an existing Release CMake build configured for /usr.
-pkgname=lumi
+pkgname=lumi-usb
 pkgver=@RUFUS_UPSTREAM_VERSION@.preview@RUFUS_PREVIEW_REVISION@
 pkgrel=1
 pkgdesc='Lumi, the Linux USB Media Imager - create bootable USB drives from disk and ISO images (based on Rufus)'
 arch=('@CMAKE_SYSTEM_PROCESSOR@')
 url='https://github.com/mcirsta/lumi'
 license=('GPL-3.0-or-later')
+# Lumi replaces the Rufus Linux previews; it reads none of their settings.
+replaces=('rufus-linux-preview')
+conflicts=('rufus-linux-preview')
 depends=('qt6-base>=@Qt6Core_VERSION@' 'udisks2' 'polkit' 'util-linux-libs' 'e2fsprogs' '@RUFUS_WIM_NTFS_PROVIDER@' 'hivex' 'openssl' 'zlib' 'libgcc' 'libstdc++' 'glibc' 'hicolor-icon-theme')
 makedepends=('cmake' 'ninja')
 optdepends=('cdrtools: ISO filesystem export (mkisofs)'

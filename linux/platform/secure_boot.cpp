@@ -221,10 +221,18 @@ int certificateInfo(const PeImage& pe, const SecureBootPolicy& policy, Bootloade
         if (!selected) selected = signer;
         unsigned hashSize = 0; unsigned char thumbprint[EVP_MAX_MD_SIZE];
         if (X509_digest(selected, EVP_sha1(), thumbprint, &hashSize) != 1 || hashSize != 20) goto out;
-        char name[256] = {};
-        if (X509_NAME_get_text_by_NID(X509_get_subject_name(selected), NID_commonName, name, sizeof(name)) <= 0) goto out;
+        // The entry API replaces X509_NAME_get_text_by_NID, deprecated in OpenSSL 4.
+        const X509_NAME* subject = X509_get_subject_name(selected);
+        const int commonIndex = X509_NAME_get_index_by_NID(subject, NID_commonName, -1);
+        const X509_NAME_ENTRY* commonEntry = commonIndex >= 0 ? X509_NAME_get_entry(subject, commonIndex) : nullptr;
+        const ASN1_STRING* common = commonEntry ? X509_NAME_ENTRY_get_data(commonEntry) : nullptr;
+        unsigned char* name = nullptr;
+        const int nameBytes = common ? ASN1_STRING_to_UTF8(&name, common) : -1;
+        const QString certificateName = nameBytes > 0 ? QString::fromUtf8(reinterpret_cast<const char*>(name), nameBytes) : QString();
+        OPENSSL_free(name);
+        if (certificateName.isEmpty()) goto out;
         result.signedImage = true; result.issuer = hasIssuer;
-        result.certificateName = QString::fromUtf8(name);
+        result.certificateName = certificateName;
         result.certificateSha1 = QByteArray(reinterpret_cast<const char*>(thumbprint), 20);
         error = 0;
     }

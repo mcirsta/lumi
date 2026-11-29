@@ -1,13 +1,16 @@
 # SPDX-License-Identifier: 0BSD
 # Maintainer: Set the release owner's name and contact before AUR submission.
 # This builds Lumi, the Linux port of Rufus; it does not run the Windows Rufus executable.
-pkgname=lumi
+pkgname=lumi-usb
 pkgver=@PACKAGE_VERSION@
 pkgrel=1
 pkgdesc='Lumi, the Linux USB Media Imager - create bootable USB drives from disk and ISO images (based on Rufus)'
 arch=('x86_64')
 url='https://github.com/mcirsta/lumi'
 license=('GPL-3.0-or-later')
+# Lumi replaces the Rufus Linux previews; it reads none of their settings.
+replaces=('rufus-linux-preview')
+conflicts=('rufus-linux-preview')
 depends=('qt6-base>=6.4' 'udisks2' 'polkit' 'util-linux-libs' 'e2fsprogs'
          'libntfs-3g' 'hivex' 'openssl' 'zlib' 'libgcc' 'libstdc++' 'glibc'
          'hicolor-icon-theme')
@@ -39,7 +42,7 @@ build() {
     cmake -S "$_source_root/linux" -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
-        -DCMAKE_INSTALL_LIBEXECDIR=lib/lumi \
+        -DCMAKE_INSTALL_LIBEXECDIR=lib/lumi-usb \
         -DBUILD_TESTING=OFF \
         -DRUFUS_WIMLIB_UPSTREAM="$srcdir/wimlib-1.14.5" \
         -DRUFUS_SYSLINUX_UPSTREAM="$srcdir/syslinux-6.04-pre1" \

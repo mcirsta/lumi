@@ -12,7 +12,7 @@ string(REGEX REPLACE ".*FILEVERSION ([0-9]+),([0-9]+),([0-9]+),.*" "\\1.\\2.\\3"
 if(NOT RUFUS_UPSTREAM_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
     message(FATAL_ERROR "Cannot read the upstream Rufus version")
 endif()
-set(RUFUS_PREVIEW_REVISION 49)
+set(RUFUS_PREVIEW_REVISION 50)
 set(RUFUS_LINUX_VERSION "${RUFUS_UPSTREAM_VERSION}-linux-preview.${RUFUS_PREVIEW_REVISION}")
 configure_file(qt/build_info.h.in generated/rufus_build_info.h @ONLY)
 
@@ -757,22 +757,22 @@ if(RUFUS_BUILD_GUI)
         DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps")
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/../LICENSE.txt" "${CMAKE_CURRENT_SOURCE_DIR}/packaging/LICENSE.img2ffu"
         "${CMAKE_CURRENT_SOURCE_DIR}/packaging/LICENSE.uefi-md5sum" "${CMAKE_CURRENT_SOURCE_DIR}/packaging/NOTICE.uefi-md5sum"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/lumi")
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/lumi-usb")
     install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../docs/"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi/docs"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi-usb/docs"
         FILES_MATCHING PATTERN "*.md" PATTERN "linux-parity-register.json")
     configure_file(packaging/RELEASE.md.in RELEASE.md @ONLY)
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/RELEASE.md"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi" RENAME README.md)
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi-usb" RENAME README.md)
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/README.md"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi/linux")
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi-usb/linux")
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/packaging/README.md"
         "${CMAKE_CURRENT_SOURCE_DIR}/packaging/release-evidence.json"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi/linux/packaging")
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi-usb/linux/packaging")
     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/syslinux/README.md"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi/linux/syslinux")
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lumi-usb/linux/syslinux")
     configure_file(packaging/PKGBUILD.in PKGBUILD @ONLY)
-    set(CPACK_PACKAGE_NAME "lumi")
+    set(CPACK_PACKAGE_NAME "lumi-usb")
     set(CPACK_PACKAGE_VENDOR "Lumi contributors")
     set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Lumi, the Linux USB Media Imager - bootable USB creator based on Rufus")
     set(CPACK_PACKAGE_VERSION "${RUFUS_LINUX_VERSION}")
