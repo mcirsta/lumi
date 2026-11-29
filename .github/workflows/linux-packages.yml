@@ -1,0 +1,122 @@
+name: Linux distribution packages
+
+# Builds the lumi-usb DEB and RPM recipes from linux/packaging/README.md on
+# hosted runners. The packages are workflow artifacts only: releases ship just
+# the Arch/CachyOS package and the generic archive, so nothing here is attached
+# to a GitHub release. The Lumi project does not test these packages on real
+# Debian, Ubuntu or Fedora systems.
+
+on:
+  push:
+    tags:
+      - 'lumi-preview.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian 13 DEB
+            distro: debian
+            generator: DEB
+          - name: Ubuntu 26.04 LTS DEB
+            distro: ubuntu
+            generator: DEB
+          - name: Fedora 44 RPM
+            distro: fedora
+            generator: RPM
+    env:
+      CONTAINERFILE: linux/packaging/Containerfile.${{ matrix.distro }}
+      BUILD_IMAGE: lumi-build-${{ matrix.distro }}
+      GENERATOR: ${{ matrix.generator }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Fetch verified upstream sources
+        # Same archives and SHA-256 values as linux-qt6.yml,
+        # docs/linux-wimlib-prototype.md and linux/syslinux/README.md.
+        run: |
+          set -euo pipefail
+          upstream="$RUNNER_TEMP/upstream"
+          mkdir -p "$upstream/wimlib-1.14.5" "$upstream/syslinux-6.04-pre1" "$upstream/syslinux-4.07"
+          curl -fL --retry 2 https://wimlib.net/downloads/wimlib-1.14.5.tar.gz -o "$RUNNER_TEMP/wimlib.tar.gz"
+          curl -fL --retry 2 https://www.kernel.org/pub/linux/utils/boot/syslinux/Testing/6.04/syslinux-6.04-pre1.tar.xz -o "$RUNNER_TEMP/syslinux6.tar.xz"
+          curl -fL --retry 2 https://www.kernel.org/pub/linux/utils/boot/syslinux/4.xx/syslinux-4.07.tar.xz -o "$RUNNER_TEMP/syslinux4.tar.xz"
+          sha256sum --check <<EOF
+          84221a3abd5b91228f15f8e6065c335a336237b5738197b75bf419eea561a194  $RUNNER_TEMP/wimlib.tar.gz
+          3f6d50a57f3ed47d8234fd0ab4492634eb7c9aaf7dd902f33d3ac33564fd631d  $RUNNER_TEMP/syslinux6.tar.xz
+          8e228c34b8a98166a4d42bf0c8ad0ff767ea9ff38dc03b6543248944be6e1887  $RUNNER_TEMP/syslinux4.tar.xz
+          EOF
+          tar -xf "$RUNNER_TEMP/wimlib.tar.gz" --strip-components=1 -C "$upstream/wimlib-1.14.5"
+          tar -xf "$RUNNER_TEMP/syslinux6.tar.xz" --strip-components=1 -C "$upstream/syslinux-6.04-pre1"
+          tar -xf "$RUNNER_TEMP/syslinux4.tar.xz" --strip-components=1 -C "$upstream/syslinux-4.07"
+      - name: Build the pinned build environment
+        # The Containerfiles copy nothing, so they are built without a context.
+        run: docker build --tag "$BUILD_IMAGE" - < "$CONTAINERFILE"
+      - name: Build the ${{ matrix.generator }} package
+        # Source and upstream trees are mounted read-only, as the Containerfiles expect.
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/out"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            -v "$RUNNER_TEMP/upstream:/upstream:ro" \
+            -v "$RUNNER_TEMP/out:/out" \
+            -e GENERATOR -e PYTHONDONTWRITEBYTECODE=1 \
+            -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+            "$BUILD_IMAGE" bash -euxo pipefail -c '
+              cmake -S /src/linux -B /out/build -G Ninja \
+                -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+                -DCMAKE_INSTALL_LIBEXECDIR=lib/lumi-usb \
+                -DBUILD_TESTING=OFF \
+                -DRUFUS_WIMLIB_UPSTREAM=/upstream/wimlib-1.14.5 \
+                -DRUFUS_SYSLINUX_UPSTREAM=/upstream/syslinux-6.04-pre1 \
+                -DRUFUS_SYSLINUX4_UPSTREAM=/upstream/syslinux-4.07
+              cmake --build /out/build
+              DESTDIR=/out/stage cmake --install /out/build
+              desktop-file-validate /out/stage/usr/share/applications/io.github.mcirsta.Lumi.desktop
+              cpack --config /out/build/CPackConfig.cmake -G "$GENERATOR" -B /out/cpack
+              mkdir -p /out/packages
+              find /out/cpack -maxdepth 1 -type f \( -name "*.deb" -o -name "*.rpm" \) -exec cp -t /out/packages {} +
+              cd /out/packages
+              test -n "$(ls)"
+              sha256sum -- * > SHA256SUMS
+              chown -R "$HOST_UID:$HOST_GID" /out'
+          ls -l "$RUNNER_TEMP/out/packages"
+          cat "$RUNNER_TEMP/out/packages/SHA256SUMS"
+      - name: Smoke test in a clean ${{ matrix.distro }} container
+        # The bare base image from the Containerfile's FROM line, without the build dependencies.
+        run: |
+          set -euo pipefail
+          base_image="$(sed -n 's/^FROM[[:space:]]\+//p' "$CONTAINERFILE")"
+          test -n "$base_image"
+          docker run --rm \
+            -v "$RUNNER_TEMP/out/packages:/packages:ro" \
+            -e GENERATOR -e QT_QPA_PLATFORM=offscreen \
+            "$base_image" bash -euxo pipefail -c '
+              case "$GENERATOR" in
+                DEB)
+                  apt-get update
+                  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends /packages/*.deb
+                  ;;
+                RPM)
+                  dnf -y install /packages/*.rpm
+                  ;;
+              esac
+              lumi --version'
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: lumi-usb-${{ matrix.distro }}-${{ matrix.generator }}
+          path: ${{ runner.temp }}/out/packages/
+          if-no-files-found: error
+          retention-days: 30

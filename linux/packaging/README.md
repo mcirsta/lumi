@@ -153,6 +153,16 @@ Fedora 44 on x86-64. The Ubuntu recipe has not been built yet. Verified wimlib a
 Syslinux source trees are supplied separately, as in the build command above;
 CMake does not download sources. Use separate output directories for each host.
 
+The GitHub Actions workflow `.github/workflows/linux-packages.yml` follows these
+steps on hosted `ubuntu-24.04` runners in the `mcirsta/lumi` repository. It runs
+on `lumi-preview.*` tag pushes and on manual dispatch. It builds each
+Containerfile with docker and makes the DEB (Debian 13, Ubuntu 26.04 LTS) or RPM
+(Fedora 44) package inside it. It then installs the package in a clean container
+of the same base image and runs `lumi --version` with `QT_QPA_PLATFORM=offscreen`.
+The packages are kept only as workflow artifacts and are never attached to a
+release. That smoke test is the only check: the packages are untested on real
+Debian, Ubuntu or Fedora systems.
+
 After configuring and building the matching `/usr` Release build:
 
 ```sh
