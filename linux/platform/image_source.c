@@ -62,11 +62,13 @@ int OpenImageFileSource(const char* path, IMAGE_FILE_SOURCE* source)
 	limit = source->info.st_size < (off_t)sizeof(signature) ?
 		(size_t)source->info.st_size : sizeof(signature);
 	while (size < limit) {
+		size_t requested = limit - size;
+
 		if (IsIsoScanCancelled()) {
 			error = ECANCELED;
 			goto fail;
 		}
-		count = pread(source->fd, signature + size, limit - size, (off_t)size);
+		count = pread(source->fd, signature + size, requested, (off_t)size);
 		if (count < 0 && errno == EINTR)
 			continue;
 		if (count < 0) {
@@ -75,6 +77,13 @@ int OpenImageFileSource(const char* path, IMAGE_FILE_SOURCE* source)
 		}
 		if (count == 0)
 			break;
+		// pread never returns more than requested; an overrun already ended in
+		// EIO through the size check below. Refusing it here bounds size for
+		// GCC 15's fortified pread check, which fails the Ubuntu 26.04 build.
+		if ((size_t)count > requested) {
+			error = EIO;
+			goto fail;
+		}
 		size += (size_t)count;
 	}
 	error = fstat(source->fd, &current) == 0 ? 0 : errno;

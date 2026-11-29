@@ -11,10 +11,11 @@
 
 static int failures, checks, cancelled, read_calls;
 enum READ_FAULT { READ_NORMAL, READ_INTERRUPTED, READ_SHORT, READ_ERROR,
-	READ_CANCELLED, READ_EOF, READ_CHANGED };
+	READ_CANCELLED, READ_EOF, READ_CHANGED, READ_OVERSIZED };
 static enum READ_FAULT fault;
 static const enum READ_FAULT read_faults[] = {
-	READ_INTERRUPTED, READ_SHORT, READ_ERROR, READ_CANCELLED, READ_EOF, READ_CHANGED
+	READ_INTERRUPTED, READ_SHORT, READ_ERROR, READ_CANCELLED, READ_EOF, READ_CHANGED,
+	READ_OVERSIZED
 };
 static const char signature[8] = { 'M', 'S', 'W', 'I', 'M', 0, 0, 0 };
 
@@ -55,7 +56,11 @@ ssize_t WrappedPread(int fd, void* data, size_t size, off_t offset)
 		if (futimens(fd, times) != 0)
 			abort();
 	}
-	return RealPread(fd, data, size, offset);
+	ssize_t count = RealPread(fd, data, size, offset);
+	// Reports one byte more than requested.
+	if (fault == READ_OVERSIZED && count >= 0)
+		return count + 1;
+	return count;
 }
 
 static void WriteFile(const char* path, const void* data, size_t size)
