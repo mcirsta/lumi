@@ -38,6 +38,7 @@ int OpenImageFileSource(const char* path, IMAGE_FILE_SOURCE* source)
 	uint8_t signature[512];
 	size_t size = 0;
 	size_t limit;
+	size_t remaining;
 	ssize_t count;
 	int error;
 
@@ -61,22 +62,15 @@ int OpenImageFileSource(const char* path, IMAGE_FILE_SOURCE* source)
 	}
 	limit = source->info.st_size < (off_t)sizeof(signature) ?
 		(size_t)source->info.st_size : sizeof(signature);
-	while (size < limit) {
-		size_t requested = limit - size;
-		// Always true, since limit is at most sizeof(signature). GCC 15's fortified
-		// pread check cannot prove it and fails the Ubuntu 26.04 build without it.
-		bool fits_signature = size < sizeof(signature) &&
-			requested <= sizeof(signature) - size;
-
-		if (!fits_signature) {
-			error = EIO;
-			goto fail;
-		}
+	// Counting down the remaining length lets GCC 15's _FORTIFY_SOURCE=3 pread
+	// check bound it; computing limit - size each pass fails the Ubuntu 26.04 build.
+	remaining = limit;
+	while (remaining > 0) {
 		if (IsIsoScanCancelled()) {
 			error = ECANCELED;
 			goto fail;
 		}
-		count = pread(source->fd, signature + size, requested, (off_t)size);
+		count = pread(source->fd, signature + size, remaining, (off_t)size);
 		if (count < 0 && errno == EINTR)
 			continue;
 		if (count < 0) {
@@ -85,7 +79,13 @@ int OpenImageFileSource(const char* path, IMAGE_FILE_SOURCE* source)
 		}
 		if (count == 0)
 			break;
+		// pread never returns more than requested; refuse it rather than wrap.
+		if ((size_t)count > remaining) {
+			error = EIO;
+			goto fail;
+		}
 		size += (size_t)count;
+		remaining -= (size_t)count;
 	}
 	error = fstat(source->fd, &current) == 0 ? 0 : errno;
 	if (error == 0 && !SameImageFile(&source->info, &current))
