@@ -149,7 +149,7 @@ not build or test them locally. Build separately in the intended distribution. T
 system-dependent generic archive do not establish Debian/Fedora compatibility.
 The pinned `Containerfile.debian`, `Containerfile.ubuntu` and `Containerfile.fedora`
 describe the native build dependencies for Debian 13, Ubuntu 26.04 LTS and
-Fedora 44 on x86-64. The Ubuntu recipe has not been built yet. Verified wimlib and
+Fedora 44 on x86-64. Verified wimlib and
 Syslinux source trees are supplied separately, as in the build command above;
 CMake does not download sources. Use separate output directories for each host.
 
