@@ -189,13 +189,16 @@ int writeLegacyFile(int directory, const char* name, const QByteArray& bytes,
             if (transferred <= 0) { error = transferred == 0 ? EIO : errno; break; }
             written += size_t(transferred); result.bytes += quint64(transferred);
         }
-        size_t read = 0;
-        while (!error && read < count)
+        // Counting down lets GCC 15's _FORTIFY_SOURCE=3 pread check bound the length;
+        // computing count - read each pass fails the Ubuntu 26.04 build.
+        size_t read = 0, remaining = count;
+        while (!error && remaining > 0)
         {
-            const ssize_t transferred = pread(file,actual+read,count-read,off_t(done+read));
+            const ssize_t transferred = pread(file,actual+read,remaining,off_t(done+read));
             if (transferred < 0 && errno == EINTR) continue;
             if (transferred <= 0) { error = transferred == 0 ? EIO : errno; break; }
-            read += size_t(transferred);
+            if (size_t(transferred) > remaining) { error = EIO; break; }
+            read += size_t(transferred); remaining -= size_t(transferred);
         }
         if (!error && memcmp(actual,expected,count) != 0) error = EBADMSG;
         done += written;
